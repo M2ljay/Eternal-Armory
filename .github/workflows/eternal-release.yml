@@ -1,0 +1,82 @@
+# Eternal release: builds the Decky installer ZIP for Core and, when asked, publishes it.
+# - Every run: install, run the test suites, build, package Eternal-Armory-<version>.zip (single top folder
+#   eternal-armory) plus Eternal-Armory-<version>.zip.sha256, and keep both as a workflow artifact.
+# - publish_release ticked: once every check above has passed, create tag v<version> (package.json) on the
+#   commit that was built and publish the GitHub release with both files. Core installs and updates Armory
+#   from the latest published release. An existing tag or release is never changed: bump the version first.
+name: Eternal release
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish_release:
+        description: Publish the release (tag v<version>) when all checks pass
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: eternal-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Read version
+        id: version
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::package.json version $version is not X.Y.Z"; exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Install dependencies (lockfile)
+        run: pnpm install --frozen-lockfile
+
+      # Regression tests, backend compile check, production build and frontend tests.
+      - name: Tests and build
+        run: npm test
+
+      - name: Package
+        run: python tools/package-release.py --output-dir release --notes release/RELEASE_NOTES.md
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Eternal-Armory-${{ steps.version.outputs.version }}
+          path: |
+            release/Eternal-Armory-*.zip
+            release/Eternal-Armory-*.zip.sha256
+
+      - name: Publish release v${{ steps.version.outputs.version }}
+        if: ${{ inputs.publish_release }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          tag="v$VERSION"
+          if gh release view "$tag" >/dev/null 2>&1 || git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null 2>&1; then
+            echo "::error::$tag already exists: bump the version in package.json first"; exit 1
+          fi
+          gh release create "$tag" \
+            "release/Eternal-Armory-$VERSION.zip" "release/Eternal-Armory-$VERSION.zip.sha256" \
+            --target "$GITHUB_SHA" --title "Armory $VERSION" --notes-file release/RELEASE_NOTES.md --latest
+          gh release view "$tag"
