@@ -86,7 +86,7 @@ const flush = async () => {
 
 export default (...params: any[]) => {
   if (!active) return;
-  if (process.env.ROLLUP_ENV !== 'production') window.console.log('[Playhub Artworks]', ...params);
+  if (process.env.ROLLUP_ENV !== 'production') window.console.log('[Armory]', ...params);
   if (queue.length >= 200) queue.splice(0, queue.length - 199);
   queue.push({ timestamp: new Date().toISOString(), route: steamPath(), params: params.map(safeSerialize) });
   if (flushTimer === undefined && !inFlight) flushTimer = window.setTimeout(() => { void flush(); }, 500);

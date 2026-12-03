@@ -34,7 +34,12 @@ import { applyCachedHomeRecentCover, refreshHomeRecentCover, stopHomeRecentCover
 import { startLibraryPreload, stopLibraryPreload } from './patches/libraryPreload';
 import { startAutomaticArtwork } from './utils/automaticArtworkObserver';
 
-const ROUTE = '/playhub-artworks/:appid/:assetType?';
+const ROUTE = '/eternal-armory/:appid/:assetType?';
+/*
+  Kept from Playhub Artworks on purpose: this global, the `__playhubArtworks*` patch markers and the
+  `playhub-artworks-*` style ids are shared with an old Playhub Artworks still loaded in the same
+  Steam session, so whichever loads last tears the other down instead of patching Steam twice.
+*/
 const RUNTIME_CLEANUP = '__playhubArtworksRuntimeCleanup';
 
 export default definePlugin(() => {
@@ -209,7 +214,7 @@ export default definePlugin(() => {
   (window as any)[RUNTIME_CLEANUP] = cleanup;
 
   return {
-    title: <div className={quickAccessMenuClasses?.Title}>Playhub Artworks</div>,
+    title: <div className={quickAccessMenuClasses?.Title}>Armory</div>,
     content: <PluginErrorBoundary area="quick-access"><SettingsProvider><QuickAccessSettings /></SettingsProvider></PluginErrorBoundary>,
     icon: <MenuIcon />,
     onDismount() {

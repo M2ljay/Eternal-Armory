@@ -2,12 +2,12 @@ import log from './log';
 import { findSteamUI } from './steamWindow';
 import { ARTWORKS_BUILD } from './build';
 
-/** Decky serves the plugin as Playhub%20Artworks, not only playhub-artworks. */
+/** Decky serves the plugin by its name (plugins/Armory/...); the install folder is eternal-armory. */
 export const isArtworkSource = (value: unknown): boolean => {
   if (typeof value !== 'string') return false;
   let text = value;
   try { text = decodeURIComponent(text); } catch { /* A stack need not be a valid URL. */ }
-  return /playhub(?:[\s_-]|%20)+artworks/i.test(text);
+  return /(?:^|[\s/\\(@])(?:eternal[\s_-]+)?armory[/\\]/i.test(text);
 };
 
 export const reportFrontendError = (error: any, context: Record<string, unknown> = {}): void => {

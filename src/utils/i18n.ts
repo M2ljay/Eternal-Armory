@@ -334,7 +334,7 @@ const ERROR_FALLBACKS: Record<string, string> = {
   PA_FAILED: 'Failed.',
   PA_KEY_BACKEND_UNCONFIRMED: 'The key was not confirmed by the backend.',
   PA_CANT_OPEN_GAME: 'Unable to open this game',
-  PA_ERROR_API_KEY_SETTINGS: 'Enter your SteamGridDB API key in Playhub Artworks settings.',
+  PA_ERROR_API_KEY_SETTINGS: 'Enter your SteamGridDB API key in Armory settings.',
   PA_ERROR_API_KEY_AUTOMATION: 'Configure your SteamGridDB API key before starting an automatic artwork operation.',
   PA_ERROR_SGDB_UNREACHABLE: 'SteamGridDB could not be reached. Check your connection.',
   PA_ERROR_SGDB_NO_RESPONSE: 'SteamGridDB did not respond.',

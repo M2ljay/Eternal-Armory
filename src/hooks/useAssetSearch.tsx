@@ -280,7 +280,7 @@ export const AssetSearchContext: FC<{ children: ReactNode }> = ({ children }) =>
       } else {
         log('search failed', { assetType, provider, message: error?.message, stack: error?.stack });
         if (token === requestToken.current && !controller.signal.aborted) {
-          toaster.toast({ title: 'Playhub Artworks', body: localizeError(error, 'PA_TRY_AGAIN') });
+          toaster.toast({ title: 'Armory', body: localizeError(error, 'PA_TRY_AGAIN') });
         }
       }
     } finally {

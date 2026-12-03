@@ -62,7 +62,7 @@ const SGDBPage: VFC = () => {
           <div className="pa-page-state">
             <img alt="" src="/images/steam_spinner.png" />
             <strong>{loadTimedOut ? t('PA_CANT_OPEN_GAME', "Unable to open this game") : t('PA_LOADING_ART', "Loading artwork")}</strong>
-            <span>{loadTimedOut ? t('PA_REOPEN_PLUGIN', 'Return to the library and reopen Playhub Artworks.') : ''}</span>
+            <span>{loadTimedOut ? t('PA_REOPEN_PLUGIN', 'Return to the library and reopen Armory.') : ''}</span>
           </div>
         )}
       </div>

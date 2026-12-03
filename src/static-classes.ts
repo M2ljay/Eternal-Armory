@@ -4,7 +4,7 @@ type ClassMap = Record<string, string>;
 
 /*
   Steam ships different class module shapes across betas. A missing module used to throw
-  `Cannot read properties of undefined` while Playhub Artworks was mounting, which killed the
+  `Cannot read properties of undefined` while Armory was mounting, which killed the
   whole plugin on Decky startup. Every lookup is now defensive and always returns an object.
 */
 const findOnce = (finder: () => any): ClassMap | null => {

@@ -78,7 +78,7 @@ const AssetSlot: FC<{
     } catch (error) {
       if (!isFilePickerCancelled(error)) {
         toaster.toast({
-          title: 'Playhub Artworks',
+          title: 'Armory',
           body: localizeError(error),
           icon: <MenuIcon fill="#ff5d5d" />,
         });
@@ -103,7 +103,7 @@ const AssetSlot: FC<{
     try {
       await restoreDerivedCover(app.appid);
       toaster.toast({
-        title: 'Playhub Artworks',
+        title: 'Armory',
         body: t('PA_DERIVED_COVER_RESTORED', 'Previous cover restored.'),
         icon: <MenuIcon />,
       });

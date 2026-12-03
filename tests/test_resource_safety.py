@@ -1,5 +1,6 @@
 import importlib.util
 import json
+import re
 import sys
 import threading
 import asyncio
@@ -149,8 +150,13 @@ class ResourceSafetyTests(unittest.TestCase):
     def test_release_metadata_matches_package(self):
         package = json.loads((ROOT / 'package.json').read_text(encoding='utf-8'))
         release = json.loads((ROOT / '.playhub-release.json').read_text(encoding='utf-8'))
-        self.assertRegex(package['version'], r'^1\.1\.\d+$')
-        self.assertEqual(release['version'], package['version'])
+        version = package['version']
+        self.assertRegex(version, r'^\d+\.\d+\.\d+$')
+        self.assertEqual(release['version'], version)
+        self.assertIn(f"ARTWORKS_BUILD = '{version}'", (ROOT / 'src' / 'utils' / 'build.ts').read_text(encoding='utf-8'))
+        self.assertEqual(BACKEND.PLUGIN_USER_AGENT, f'Eternal-Armory/{version}')
+        self.assertIn(f'Eternal-Armory/{version}', (ROOT / 'provider_search.py').read_text(encoding='utf-8'))
+        self.assertRegex((ROOT / 'CHANGELOG.md').read_text(encoding='utf-8'), rf'(?m)^#*\s*{re.escape(version)}\s*$')
 
 
 if __name__ == '__main__':

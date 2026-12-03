@@ -82,8 +82,8 @@ test('lazy current-Steam menu resolution retries; nested Properties, current app
  const menu=new GameMenu(17);const tree=menu.render(),nodes=flatten(tree);
  const added=nodes.filter(n=>n.key==='playhub-artworks-change-artwork');assert.equal(added.length,1);
  const fragment=nodes.find(n=>n.type==='fragment');assert.deepEqual(Array.from(fragment.props.children,n=>n.type),['Separator','Properties','Properties']);
- added[0].props.onSelected();assert.deepEqual(h.navigated,['/playhub-artworks/17']);
- menu.props.overview.appid=99;flatten(menu.render()).find(n=>n.key==='playhub-artworks-change-artwork').props.onSelected();assert.equal(h.navigated[1],'/playhub-artworks/99');
+ added[0].props.onSelected();assert.deepEqual(h.navigated,['/eternal-armory/17']);
+ menu.props.overview.appid=99;flatten(menu.render()).find(n=>n.key==='playhub-artworks-change-artwork').props.onSelected();assert.equal(h.navigated[1],'/eternal-armory/99');
  const frozen=React.createElement('Menu',null,Object.freeze([React.createElement('Properties',{onSelected:()=>({}).AppProperties()})]));
  Object.freeze(frozen.props);Object.freeze(frozen);
  assert.equal(flatten(h.api.injectArtworkMenuItem(frozen,5)).filter(n=>n.key==='playhub-artworks-change-artwork').length,1);

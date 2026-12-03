@@ -1,7 +1,7 @@
 {
   "api_version": 1,
-  "name": "Playhub Artworks",
-  "author": "LoZazaMastro",
+  "name": "Armory",
+  "author": "M2ljay (Eternal), based on Playhub Artworks by LoZazaMastro",
   "flags": [
     "debug"
   ],
@@ -9,7 +9,7 @@
     "tags": [
       "artwork",
       "sgdb",
-      "playhub"
+      "eternal"
     ],
     "description": "Find, edit and complete the artwork in your Steam library.",
     "image": "thumb.png"

@@ -25,7 +25,7 @@ export default async (
   if (typeof system?.OpenFileDialog === 'function') {
     const extensions = filePickerSettings?.validFileExtensions;
     const path = await system.OpenFileDialog({
-      strTitle: 'Playhub Artworks',
+      strTitle: 'Armory',
       strInitialFile: startPath,
       rgFilters: extensions?.length ? [{
         strFileTypeName: extensions.map(extension => `*.${extension}`).join(', '),

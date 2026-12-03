@@ -78,15 +78,15 @@ test('native context-menu item works even with an undefined DFL.MenuItem export'
  const window=env(),selected=[];const api=load('src/patches/contextMenuPatch.tsx',{'@decky/ui':{Navigation:{Navigate:id=>selected.push(id)}},'../utils/log':{default:noop}},{window});
  const Item=React.forwardRef(props=>React.createElement('button',props));const anchor=React.createElement(Item,{onSelected:()=>({}).AppProperties()});
  const tree=React.createElement('div',{},anchor);Object.freeze(tree.props);Object.freeze(tree);const patched=api.injectArtworkMenuItem(tree,22);
- const item=flatten(patched).find(x=>x.key==='playhub-artworks-change-artwork');assert.equal(item.type,Item);item.props.onSelected();assert.equal(selected[0],'/playhub-artworks/22');assert.equal(tree.props.children,anchor);
+ const item=flatten(patched).find(x=>x.key==='playhub-artworks-change-artwork');assert.equal(item.type,Item);item.props.onSelected();assert.equal(selected[0],'/eternal-armory/22');assert.equal(tree.props.children,anchor);
  const unknown=React.createElement('div',{},React.createElement('button',{}));assert.equal(api.injectArtworkMenuItem(unknown,22),unknown);
 });
 test('diagnostics recognize percent-encoded names, track recreated windows and leave foreign errors alone',()=>{
  const window=env(),old=env();let active=old;const events=[];
  const api=load('src/utils/frontendDiagnostics.ts',{'./log':{default:(...x)=>events.push(x)},'./steamWindow':{findSteamUI:()=>({window:active})},'./build':{ARTWORKS_BUILD:'1.1.4-hotfix.1'}},{window});
- assert.equal(api.isArtworkSource('http://127.0.0.1:1337/plugins/Playhub%20Artworks/dist/index.js'),true);assert.equal(api.isArtworkSource('playhub-artworks/dist/index.js'),true);assert.equal(api.isArtworkSource('another-plugin/dist/index.js'),false);
+ assert.equal(api.isArtworkSource('http://127.0.0.1:1337/plugins/Armory/dist/index.js'),true);assert.equal(api.isArtworkSource('eternal-armory/dist/index.js'),true);assert.equal(api.isArtworkSource('C:\\homebrew\\plugins\\eternal-armory\\dist\\index.js'),true);assert.equal(api.isArtworkSource('http://127.0.0.1:1337/plugins/Playhub%20Artworks/dist/index.js'),false);assert.equal(api.isArtworkSource('not-armory/dist/index.js'),false);assert.equal(api.isArtworkSource('another-plugin/dist/index.js'),false);
  const diag=api.createFrontendDiagnostics();assert.equal(window.listeners.get('error').size,1);assert.equal(old.listeners.get('error').size,1);
- for(const fn of old.listeners.get('error'))fn({error:{message:'test',stack:'Error\\n at Playhub%20Artworks/dist/index.js'},filename:'',lineno:12});assert.equal(events.length,1);assert.equal(events[0][2].message,'test');
+ for(const fn of old.listeners.get('error'))fn({error:{message:'test',stack:'Error\\n at Armory/dist/index.js'},filename:'',lineno:12});assert.equal(events.length,1);assert.equal(events[0][2].message,'test');
  for(const fn of old.listeners.get('error'))fn({error:{stack:'another-plugin/dist/index.js'}});assert.equal(events.length,1);
  active=env();diag.sync();assert.equal(old.listeners.get('error').size,0);assert.equal(active.listeners.get('error').size,1);
  diag.stop();diag.sync();assert.equal(window.listeners.get('error').size,0);assert.equal(active.listeners.get('error').size,0);

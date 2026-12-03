@@ -87,7 +87,7 @@ const COVER_CARDS: Array<{
   {
     shape: 'hero',
     title: t('PA_BATCH_PERFECT_HERO', 'Perfect Hero'),
-    subtitle: t('PA_PERFECT_HERO_QAM_DESC', 'A Perfect Hero merges background and logo into one image so the logo stays visible from Home when using the Playhub CSS Loader profile. ZazaMastro heroes are already prepared; Playhub Artworks creates the composition automatically for other games.'),
+    subtitle: t('PA_PERFECT_HERO_QAM_DESC', 'A Perfect Hero merges background and logo into one image so the logo stays visible from Home when using the Playhub CSS Loader profile. ZazaMastro heroes are already prepared; Armory creates the composition automatically for other games.'),
     replaceKind: 'perfectHeroReplace',
     missingKind: 'perfectHeroMissing',
     missingLabel: t('PA_APPLY_MISSING', "Apply missing"),
@@ -235,7 +235,7 @@ const QuickAccessSettings: VFC = () => {
       const result = await call<[string], { saved: boolean }>('save_steamgriddb_api_key', normalized);
       if (!result?.saved) throw new Error(t('PA_KEY_BACKEND_UNCONFIRMED', 'The key was not confirmed by the backend.'));
       setSavedApiKey(normalized);
-      toaster.toast({ title: 'Playhub Artworks', body: normalized ? t('PA_KEY_SAVED', "Key saved.") : t('PA_KEY_REMOVED', "Key removed."), icon: <MenuIcon /> });
+      toaster.toast({ title: 'Armory', body: normalized ? t('PA_KEY_SAVED', "Key saved.") : t('PA_KEY_REMOVED', "Key removed."), icon: <MenuIcon /> });
     } catch (error: any) {
       toaster.toast({ title: t('PA_KEY_NOT_SAVED', "API key not saved"), body: localizeError(error, 'PA_TRY_RESTART'), icon: <MenuIcon fill="#ff5d5d" /> });
     } finally {
@@ -331,7 +331,7 @@ const QuickAccessSettings: VFC = () => {
       `}</style>
       <PanelSectionRow>
         <div className="pa-qam">
-          <div className="pa-intro"><FaMagic /><div><strong>Playhub Artworks</strong><span>{t('PA_TAGLINE', "Covers, backgrounds and logos. Exactly how you want them.")}</span></div></div>
+          <div className="pa-intro"><FaMagic /><div><strong>Armory</strong><span>{t('PA_TAGLINE', "Covers, backgrounds and logos. Exactly how you want them.")}</span></div></div>
           <div className="pa-heading">SteamGridDB</div>
           <div className="pa-key">
             <Field label={t('PA_PERSONAL_API_KEY', "Personal API key")} childrenLayout="below">

@@ -185,7 +185,7 @@ export const SGDBProvider: FC<{ children: ReactNode }> = ({ children }) => {
     const apiKey = await readApiKey();
     setApiConfigured(Boolean(apiKey));
     if (!apiKey) {
-      throw new Error(t('PA_ERROR_API_KEY_SETTINGS', 'Enter your SteamGridDB API key in Playhub Artworks settings.'));
+      throw new Error(t('PA_ERROR_API_KEY_SETTINGS', 'Enter your SteamGridDB API key in Armory settings.'));
     }
 
     /*

@@ -38,7 +38,7 @@ jobs:
               owner: context.repo.owner,
               repo: context.repo.repo,
               tag_name: `pre-${process.env.PACKAGE_VERSION}`,
-              name: `Playhub Artworks pre-${process.env.PACKAGE_VERSION}#${process.env.COMMIT_HASH}`,
+              name: `Armory pre-${process.env.PACKAGE_VERSION}#${process.env.COMMIT_HASH}`,
               body: `Download the release platform below`,
               draft: true,
               prerelease: true
@@ -74,7 +74,7 @@ jobs:
       - name: Install Frontend Dependencies
         run: pnpm install
 
-      - name: Build Playhub Artworks
+      - name: Build Armory
         uses: actions/github-script@v6
         env:
           release_id: ${{ needs.create-release.outputs.release_id }}
@@ -91,6 +91,7 @@ jobs:
               "main.py",
               "provider_search.py",
               "automatic_artwork.py",
+              "legacy_migration.py",
               "unused_assets.py",
               "README.md",
               "LICENSE",
@@ -132,7 +133,7 @@ jobs:
 
             // * once finished, make folder with all files in includeInBuild
             const bundleWrapperPath = path.join(cwdPath, "bundle");
-            const bundlePath = path.join(bundleWrapperPath, "Playhub-Artworks");
+            const bundlePath = path.join(bundleWrapperPath, "eternal-armory");
             fs.mkdirSync(bundlePath, { recursive: true });
             fs.mkdirSync(path.join(bundlePath, "dist"));
 
@@ -147,14 +148,14 @@ jobs:
             const defaultsPath = path.join(cwdPath, "defaults");
             if (fs.existsSync(defaultsPath)) {
               const defaultContents = fs.readdirSync(defaultsPath, { withFileTypes: true });
-              copyDirRecursive("defaults", defaultContents, `bundle${path.sep}Playhub-Artworks`);
+              copyDirRecursive("defaults", defaultContents, `bundle${path.sep}eternal-armory`);
             }
 
             // * check contents of dist
             const distPath = path.join(cwdPath, "dist");
             if (fs.existsSync(distPath)) {
               const distContents = fs.readdirSync(distPath, { withFileTypes: true });
-              copyDirRecursive("dist", distContents, `bundle${path.sep}Playhub-Artworks${path.sep}dist`);
+              copyDirRecursive("dist", distContents, `bundle${path.sep}eternal-armory${path.sep}dist`);
             }
 
             // * zip
@@ -165,7 +166,8 @@ jobs:
             await zip(bundleWrapperPath, outputZipPath, {compression: COMPRESSION_LEVEL.high});
 
             // * upload to release
-            await uploadReleaseAsset(`Playhub-Artworks_${process.env.release_tag}.zip`, fs.readFileSync(outputZipPath));
+            // The zip's top folder (eternal-armory) is the install folder Decky keys settings, data and logs by.
+            await uploadReleaseAsset(`Eternal-Armory-${process.env.release_tag}.zip`, fs.readFileSync(outputZipPath));
             
   publish-release:
     needs: [create-release, build-plugin]

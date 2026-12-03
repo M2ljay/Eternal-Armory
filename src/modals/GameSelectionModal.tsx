@@ -154,7 +154,7 @@ const GameSelectionModal: FC<{
         } catch (error) {
           if (active) {
             log('game picker search failed', error);
-            toaster.toast({ title: 'Playhub Artworks', body: localizeError(error, 'PA_TRY_AGAIN') });
+            toaster.toast({ title: 'Armory', body: localizeError(error, 'PA_TRY_AGAIN') });
           }
         } finally { if (active) setLoading(false); }
       })();

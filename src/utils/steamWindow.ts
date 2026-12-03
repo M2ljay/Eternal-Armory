@@ -18,7 +18,7 @@ export const findSteamUI = (): SteamUIView | null => {
     try {
       if (!view || view.closed || !view.document?.head) return;
       const path = routeOf(instance, view);
-      const routed = /^\/(?:routes\/)?(?:library|gamepad|login|playhub-artworks|decky)(?:\/|$)/i.test(path);
+      const routed = /^\/(?:routes\/)?(?:library|gamepad|login|eternal-armory|decky)(?:\/|$)/i.test(path);
       candidates.push({ window: view, instance, path, score: priority + (routed ? 50 : 0) });
     } catch { /* Inaccessible or already closed. */ }
   };

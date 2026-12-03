@@ -9,6 +9,7 @@ import { applyCachedHomeRecentCover } from './homeRecentCover';
 export type LibraryCoverFormat = 'portrait' | 'square';
 export type HomeRecentFormat = 'banner' | 'cover';
 type CachedLayout = { square: boolean; recents: HomeRecentFormat; hero: boolean };
+// Kept from Playhub Artworks on purpose: this startup cache of the user's choice carries over without migration.
 const CACHE_KEY = 'playhub_artworks_layout';
 let retryTimer: number | undefined;
 let lifecycle = 0;

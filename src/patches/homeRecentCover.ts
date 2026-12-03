@@ -11,6 +11,7 @@ let enabled = false;
 let revision = 0;
 let routePatch: RoutePatch | undefined;
 let outputPatch: ReturnType<typeof createOutputPatch> | undefined;
+// Kept from Playhub Artworks on purpose: this startup cache of the user's choice carries over without migration.
 const CACHE_KEY = 'playhub_artworks_home_recent_cover';
 
 export const applyCachedHomeRecentCover = (): void => {

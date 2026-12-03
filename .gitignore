@@ -37,6 +37,7 @@ dist/
 
 __pycache__/
 /tests/Playhub-Artworks/
+/tests/eternal-armory/
 
 /.yalc
 yalc.lock
@@ -62,3 +63,6 @@ INSTALL_*
 # Current release documentation belongs in the project repository.
 !CHANGELOG.md
 !TESTING_1.1.6.md
+
+# Local installer ZIPs (tools/package-release.py)
+/release/

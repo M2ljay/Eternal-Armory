@@ -5,6 +5,7 @@ import { applyHookStubs, removeHookStubs, findModuleByExport, MenuItem, Navigati
 import { cloneElement, isValidElement } from 'react';
 import log from '../utils/log';
 
+// Kept from Playhub Artworks on purpose: Core's plugin menu section groups this key with the other plugins'.
 const ITEM_KEY = 'playhub-artworks-change-artwork';
 const PATCH_MARKER = '__playhubArtworksContextMenuPatch';
 
@@ -36,7 +37,7 @@ export const resolveLibraryContextMenu = (): any => {
 /** Clone the menu (including Steam's nested Properties fragment), never mutate it. */
 export const injectArtworkMenuItem = (tree: any, appid: number): any => {
   return insertPluginSection(React, tree,
-    <MenuItem key={ITEM_KEY} onSelected={() => Navigation.Navigate(`/playhub-artworks/${appid}`)}>Playhub Artworks</MenuItem>);
+    <MenuItem key={ITEM_KEY} onSelected={() => Navigation.Navigate(`/eternal-armory/${appid}`)}>Armory</MenuItem>);
 
 };
 

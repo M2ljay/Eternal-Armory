@@ -275,7 +275,7 @@ const AssetTabs: FC<{
     >
       <header className="pa-ws-head">
         <div className="pa-ws-identity">
-          <span className="pa-ws-kicker">Playhub Artworks</span>
+          <span className="pa-ws-kicker">Armory</span>
           <strong>{appOverview.display_name}</strong>
           <span className="pa-ws-status" aria-live="polite">{statusLine}</span>
         </div>

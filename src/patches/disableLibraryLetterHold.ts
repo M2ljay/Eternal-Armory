@@ -7,6 +7,7 @@ import log from '../utils/log';
 import { isSquareLibraryRoute } from '../utils/steamRoute';
 
 const SETTING_KEY = 'disable_library_letter_hold';
+// Kept from Playhub Artworks on purpose: this startup cache of the user's choice carries over without migration.
 const CACHE_KEY = 'playhub_artworks_disable_library_letter_hold';
 const REBIND_INTERVAL_MS = 2000;
 

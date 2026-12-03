@@ -7,6 +7,7 @@ import log from '../utils/log';
 import { isSquareLibraryRoute } from '../utils/steamRoute';
 
 const SETTING_KEY = 'instant_library_scroll';
+// Kept from Playhub Artworks on purpose: this startup cache of the user's choice carries over without migration.
 const CACHE_KEY = 'playhub_artworks_instant_library_scroll';
 const REBIND_INTERVAL_MS = 2000;
 const VIEWPORT_MARGIN_PX = 10;

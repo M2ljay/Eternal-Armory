@@ -470,7 +470,7 @@ const ArtworkComposerModal: FC<{
         });
 
         toaster.toast({
-          title: app?.display_name ?? 'Playhub Artworks',
+          title: app?.display_name ?? 'Armory',
           body: target === 'hero' ? t('PA_PERFECT_HERO_CREATED', 'Perfect Hero created.') : t('PA_PERFECT_BANNER_CREATED', 'Perfect Banner created.'),
           icon: <MenuIcon />,
           duration: 1800,

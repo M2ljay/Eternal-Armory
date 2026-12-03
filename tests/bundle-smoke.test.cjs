@@ -41,7 +41,7 @@ test('compiled release imports with late Steam modules, mounts twice and fully t
    .replace(/export default (__require\('src\/index\.tsx'\)\.default);/, 'globalThis.__plugin = $1;')
    .replace(/export\s*\{\s*(\w+)\s+as\s+default\s*\};?\s*(?:\/\/# sourceMappingURL=[^\n]+\s*)?$/, 'globalThis.__plugin = $1;');
  const context=vm.createContext(env.globals);
- vm.runInContext(code,context,{filename:'playhub-artworks/dist/index.js',timeout:5000});
+ vm.runInContext(code,context,{filename:'eternal-armory/dist/index.js',timeout:5000});
  assert.equal(typeof context.__plugin,'function');
  const first=context.__plugin();assert.equal(typeof first.onDismount,'function');
  await new Promise(r=>setImmediate(r));

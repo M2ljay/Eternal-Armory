@@ -33,6 +33,7 @@ for module_root in [plugin_dir, plugin_dir / 'defaults', plugin_dir / 'py_module
         sys.path.insert(0, module_root_str)
 
 import automatic_artwork
+import legacy_migration
 from settings import SettingsManager # type: ignore
 from helpers import get_ssl_context # type: ignore
 from unused_assets import inventory as unused_asset_inventory, clean_sources as clean_unused_sources
@@ -49,8 +50,10 @@ from provider_search import ( # type: ignore
 
 WINDOWS = system() == "Windows"
 
-DIAGNOSTIC_DIR = Path(decky.DECKY_PLUGIN_LOG_DIR).parent / 'Playhub-Artworks'
-DIAGNOSTIC_FILE = DIAGNOSTIC_DIR / 'playhub-artworks.jsonl'
+# Playhub Artworks wrote this log to logs/Playhub-Artworks/playhub-artworks.jsonl; the
+# first start as eternal-armory copies those files here (legacy_migration.py).
+DIAGNOSTIC_DIR = Path(decky.DECKY_PLUGIN_LOG_DIR).parent / 'eternal-armory'
+DIAGNOSTIC_FILE = DIAGNOSTIC_DIR / 'eternal-armory.jsonl'
 DIAGNOSTIC_MAX_BYTES = 5 * 1024 * 1024
 # Source files (including 16-bit PNGs) are NOT Steam/RPC output payloads.
 ARTWORK_DOWNLOAD_MAX_BYTES = 128 * 1024 * 1024
@@ -66,7 +69,7 @@ PERFECT_SOURCE_READ_CHUNK_BYTES = 384 * 1024
 PERFECT_SOURCE_LEGACY_RPC_MAX_BYTES = 1024 * 1024
 DERIVED_COVER_READ_CHUNK_BYTES = 252 * 1024
 DERIVED_COVER_METADATA_VERSION = 2
-PLUGIN_USER_AGENT = 'Playhub-Artworks/1.1.6'
+PLUGIN_USER_AGENT = 'Eternal-Armory/1.3.0'
 ARTWORK_TRANSFER_CHUNK_BYTES = 252 * 1024  # 336 KiB base64, below Decky's message limit
 ARTWORK_TRANSFER_TTL = 300
 ARTWORK_TRANSFER_MAX_FILES = 8
@@ -76,6 +79,8 @@ ARTWORK_DOWNLOAD_DEADLINE = 120
 _diagnostic_lock = threading.Lock()
 _download_progress_lock = threading.Lock()
 _download_progress = {}
+# The settings file keeps its Playhub Artworks name on purpose: the migration copies it
+# as is into settings/eternal-armory, and Core reads it by this name (PerfectArtworkState).
 SETTINGS_FILE = Path(decky.DECKY_PLUGIN_SETTINGS_DIR) / 'playhub_artworks.json'
 PERFECT_SOURCE_DIR = Path(decky.DECKY_PLUGIN_RUNTIME_DIR) / 'perfect_sources'
 DERIVED_COVER_BACKUP_DIR = Path(decky.DECKY_PLUGIN_RUNTIME_DIR) / 'derived_cover_backups'
@@ -434,13 +439,13 @@ def _rotate_diagnostic():
     if not DIAGNOSTIC_FILE.exists() or DIAGNOSTIC_FILE.stat().st_size < DIAGNOSTIC_MAX_BYTES:
         return
     for index in range(2, 0, -1):
-        source = DIAGNOSTIC_DIR / f'playhub-artworks.jsonl.{index}'
-        target = DIAGNOSTIC_DIR / f'playhub-artworks.jsonl.{index + 1}'
+        source = DIAGNOSTIC_DIR / f'eternal-armory.jsonl.{index}'
+        target = DIAGNOSTIC_DIR / f'eternal-armory.jsonl.{index + 1}'
         if source.exists():
             if target.exists():
                 target.unlink()
             source.replace(target)
-    DIAGNOSTIC_FILE.replace(DIAGNOSTIC_DIR / 'playhub-artworks.jsonl.1')
+    DIAGNOSTIC_FILE.replace(DIAGNOSTIC_DIR / 'eternal-armory.jsonl.1')
 
 def _diagnostic(event, **details):
     try:
@@ -457,7 +462,7 @@ def _diagnostic(event, **details):
             with open(DIAGNOSTIC_FILE, 'a', encoding='utf-8') as stream:
                 stream.write(json.dumps(entry, ensure_ascii=False, separators=(',', ':')) + '\n')
     except Exception as error:
-        decky.logger.warning(f'Playhub Artworks diagnostic write failed: {error}')
+        decky.logger.warning(f'Armory diagnostic write failed: {error}')
 
 if WINDOWS:
     from winreg import QueryValueEx, OpenKey, HKEY_CURRENT_USER
@@ -883,6 +888,25 @@ def _add_manifest_apps(apps):
             name = state.get('name') or state.get('Name') or ''
             _add_app(apps, appid, name, False)
 
+def _copy_legacy_folders():
+    """Copy settings, data and logs from the Playhub Artworks folders once (never raises)."""
+    def note(message):
+        try:
+            decky.logger.info(message)
+        except Exception:
+            pass
+    try:
+        summary = legacy_migration.migrate_legacy_folders(
+            decky.DECKY_PLUGIN_SETTINGS_DIR, decky.DECKY_PLUGIN_RUNTIME_DIR, decky.DECKY_PLUGIN_LOG_DIR, log=note)
+        if summary.get('status') not in ('already', 'none'):
+            _diagnostic('legacy_migration', status=summary.get('status'), sources=json.dumps(summary.get('sources')),
+                        copied=json.dumps(summary.get('copied')), skipped=json.dumps(summary.get('skipped')),
+                        errors=json.dumps(summary.get('errors')))
+        return summary
+    except Exception as error:
+        note(f'Legacy folder copy failed: {type(error).__name__}')
+        return {'status': 'error'}
+
 class Plugin:
     def __init__(self):
         self._derived_cover_lock = threading.RLock()
@@ -898,6 +922,9 @@ class Plugin:
             return await asyncio.to_thread(clean)
 
     async def _main(self):
+        # Decky runs _migration first; this repeat is a no-op once the marker exists.
+        _copy_legacy_folders()
+        # Same file name as Playhub Artworks, on purpose (see SETTINGS_FILE).
         self.settings = SettingsManager(name="playhub_artworks", settings_directory=decky.DECKY_PLUGIN_SETTINGS_DIR)
         self._settings_lock = asyncio.Lock()
         self._settings_data = _read_settings_file()
@@ -2164,4 +2191,6 @@ class Plugin:
             return False
 
     async def _migration(self):
+        # Before anything else writes to the new folders: copy the Playhub Artworks ones.
+        _copy_legacy_folders()
         decky.migrate_settings(str(Path(decky.DECKY_HOME) / "settings" / "steamgriddb_zazamastro.json"))
