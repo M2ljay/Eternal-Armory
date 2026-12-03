@@ -55,6 +55,8 @@ Your API key is stored locally in Decky's settings folder.
 
 ## Installation
 
+Core installs and updates Armory itself from the latest published release here. To install by hand:
+
 1. Download `Eternal-Armory-<version>.zip` from the
    [Armory releases](https://github.com/M2ljay/Eternal-Armory/releases).
 2. Enable Decky's developer mode.
@@ -84,8 +86,13 @@ pnpm install
 pnpm run build
 python -m unittest discover -s tests -p "test_*.py"
 node tools/test-frontend.cjs
-python tools/package-release.py    # release/Eternal-Armory-<version>.zip, top folder eternal-armory
+python tools/package-release.py    # release/Eternal-Armory-<version>.zip (+ .sha256), top folder eternal-armory
 ```
+
+Releases are made by the **Eternal release** workflow (`.github/workflows/eternal-release.yml`, run by hand):
+it runs the tests, builds and packages the ZIP and its `.sha256`, and with **publish_release** ticked creates
+the tag `v<version>` from `package.json` and publishes the release with both files. Bump the version and add
+its `CHANGELOG.md` section first; an existing tag is never reused.
 
 `npm run test:offline` rebuilds the plugin with the frozen dependency runtime (`tools/build-offline.cjs`)
 when dependencies cannot be installed; see `tools/vendor/README.md` for its provenance.

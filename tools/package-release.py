@@ -1,15 +1,19 @@
 #!/usr/bin/env python3
-"""Build the Decky installer ZIP locally: Eternal-Armory-<version>.zip.
+"""Build the Decky installer ZIP: Eternal-Armory-<version>.zip plus its .sha256.
 
 The ZIP's top folder is "eternal-armory": Decky installs the plugin into a
 folder of that name and keys its settings, data and logs by it, so it must
-not change. Same file list as .github/workflows/release.yml. Needs a built
-dist/ (pnpm run build, or npm run build:offline). Standard library only.
+not change. Core (the updater) installs the release asset with this exact
+name and checks it against the .sha256 file next to it ("<hex>  <zip name>").
+.github/workflows/eternal-release.yml runs this script. Needs a built dist/
+(pnpm run build, or npm run build:offline). Standard library only.
 
-    python tools/package-release.py [--output-dir release]
+    python tools/package-release.py [--output-dir release] [--notes FILE]
 """
 import argparse
+import hashlib
 import json
+import re
 import sys
 import zipfile
 from pathlib import Path
@@ -31,8 +35,35 @@ INCLUDED_FILES = [
 ]
 
 
-def build(output_dir: Path) -> Path:
+def read_version() -> str:
     version = json.loads((ROOT / 'package.json').read_text(encoding='utf-8'))['version']
+    # Release tags are v<version>; Core only takes numeric X.Y.Z versions.
+    if not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', version):
+        raise SystemExit(f'package.json version {version!r} is not X.Y.Z.')
+    return version
+
+
+def release_notes(version: str) -> str:
+    """The CHANGELOG.md section of this version (a line holding only the version starts it)."""
+    lines = (ROOT / 'CHANGELOG.md').read_text(encoding='utf-8').splitlines()
+    heading = re.compile(r'^#*\s*v?([0-9]+\.[0-9]+\.[0-9]+)\s*$')
+    section, inside = [], False
+    for line in lines:
+        match = heading.match(line.strip())
+        if match:
+            if inside:
+                break
+            inside = match.group(1) == version
+            continue
+        if inside:
+            section.append(line)
+    if not inside and not section:
+        raise SystemExit(f'CHANGELOG.md has no section for {version}.')
+    return '\n'.join(section).strip() + '\n'
+
+
+def build(output_dir: Path) -> Path:
+    version = read_version()
     if not (ROOT / 'dist' / 'index.js').is_file():
         raise SystemExit('dist/index.js is missing: build the frontend first.')
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -55,14 +86,22 @@ def build(output_dir: Path) -> Path:
         manifest = json.loads(archive.read(f'{TOP_FOLDER}/plugin.json'))
         if manifest.get('name') != 'Armory':
             raise SystemExit('plugin.json name must be "Armory".')
+        if json.loads(archive.read(f'{TOP_FOLDER}/package.json')).get('version') != version:
+            raise SystemExit('The packaged package.json does not carry the release version.')
+    digest = hashlib.sha256(target.read_bytes()).hexdigest()
+    (output_dir / f'{target.name}.sha256').write_text(f'{digest}  {target.name}\n', encoding='ascii', newline='\n')
     return target
 
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument('--output-dir', default=str(ROOT / 'release'))
+    parser.add_argument('--notes', help='also write the release notes (CHANGELOG section) to this file')
     args = parser.parse_args(argv)
-    print(build(Path(args.output_dir)))
+    target = build(Path(args.output_dir))
+    if args.notes:
+        Path(args.notes).write_text(release_notes(read_version()), encoding='utf-8')
+    print(target)
     return 0
 
 
