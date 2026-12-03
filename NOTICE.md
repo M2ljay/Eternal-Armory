@@ -1,9 +1,30 @@
 # Notice and attributions
 
-Playhub Artworks
+Armory (Eternal-Armory)
+Copyright (c) 2026 M2ljay (Eternal), for the changes made in this fork.
+
+Based on Playhub Artworks
 Copyright (c) 2026 Andrea Sgarro (LoZazaMastro)
 
 Licensed under the **GNU General Public License v3.0 or later** (see `LICENSE`).
+
+## Fork notice
+
+Armory is a modified version of Playhub Artworks 1.2.0 by Andrea Sgarro (LoZazaMastro),
+<https://github.com/LoZazaMastro/Playhub-Artworks>. It is maintained by M2ljay (Eternal) at
+<https://github.com/M2ljay/Eternal-Armory> and distributed under the same GPL-3.0-or-later license, with
+its complete source public in that repository.
+
+Changes made in the fork, starting in December 2026:
+
+- renamed to Armory (shown name), with the install folder `eternal-armory`, the installer
+  `Eternal-Armory-<version>.zip`, and repository and release links pointing to M2ljay/Eternal-Armory;
+- version 1.3.0;
+- `legacy_migration.py`: a one-time copy of the Playhub Artworks settings, data and logs into the new
+  folders;
+- `tools/package-release.py`: a local build of the installer ZIP.
+
+Everything else, below, is the work of the Playhub Artworks authors and keeps its original copyright.
 
 ## Derived from decky-steamgriddb
 
