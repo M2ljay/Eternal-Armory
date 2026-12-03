@@ -1,3 +1,13 @@
+1.3.1
+
+- When SteamGridDB answers with something that isn't usable (an outage page, a busy or failing
+  server), Armory no longer shows "The SteamGridDB response could not be read." It checks the
+  answer first and says what to do instead: "SteamGridDB didn't answer. Check your key in
+  Armory's settings, or try again later.", "SteamGridDB didn't accept your key. Check your key in
+  Armory's settings." or "SteamGridDB is busy right now. Try again in a minute." The technical
+  detail goes to Armory's log only. Translated in every language Armory speaks; the automatic
+  artwork fill uses the same check.
+
 1.3.0
 
 First Eternal release: Playhub Artworks is now Armory, maintained by M2ljay (Eternal) for Core,

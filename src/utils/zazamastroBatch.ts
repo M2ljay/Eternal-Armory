@@ -20,6 +20,7 @@ import {
   MAX_SOURCE_PIXELS,
 } from './imageSafety';
 import log from './log';
+import { readSgdbBody } from './sgdbResponse';
 import { hideLogo, showLogo } from './logoControl';
 import { normalizeArtworkPayload } from './normalizeArtworkPayload';
 import {
@@ -305,9 +306,15 @@ const apiRequest = async (url: string, signal?: AbortSignal): Promise<any[]> => 
         await delay(1000);
         continue;
       }
-      if (!response || response.status === 401 || response.status === 403) throw new Error('PA_ERROR_SGDB_REQUEST');
-      const body = await withTimeout(response.json(), JSON_TIMEOUT_MS, 'PA_ERROR_OPERATION_TIMEOUT');
+      // A rejected key, a busy or failing server and a body that is not JSON each become a plain sentence
+      // (sgdbResponse.ts), never a parse error.
+      const read = await withTimeout(readSgdbBody(response), JSON_TIMEOUT_MS, 'PA_ERROR_OPERATION_TIMEOUT');
       throwIfCancelled(signal);
+      if (!read.ok) {
+        log('sgdb response not usable', { url, status: response?.status, detail: read.detail });
+        throw new Error(read.problem);
+      }
+      const body = read.body;
       if (!body?.success) throw new Error('PA_ERROR_SGDB_REQUEST');
       return Array.isArray(body.data) ? body.data : [];
     }

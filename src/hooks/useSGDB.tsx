@@ -16,6 +16,7 @@ import { readArtworkPayload } from '../utils/artworkTransfer';
 import { watchDownloadProgress } from '../utils/downloadProgress';
 import { isRuntimeActive } from '../utils/runtimeLifecycle';
 import t from '../utils/i18n';
+import { readSgdbBody, sgdbHeader, SGDB_PROBLEM_TEXT } from '../utils/sgdbResponse';
 import log from '../utils/log';
 import {
   ARTWORK_PROVIDERS, ASSET_TYPE, MIMES, STYLES, DIMENSIONS, providerForId, coverShapesForProvider,
@@ -214,20 +215,16 @@ export const SGDBProvider: FC<{ children: ReactNode }> = ({ children }) => {
       throw new Error(t('PA_ERROR_SGDB_NO_RESPONSE', 'SteamGridDB did not respond.'));
     }
 
-    let assetRes: any;
-    try {
-      if (typeof res.json === 'function') {
-        assetRes = await res.json();
-      } else {
-        const body = typeof res.text === 'function' ? await res.text() : res.body ?? res.data;
-        assetRes = typeof body === 'string' ? JSON.parse(body) : body;
-      }
-    } catch (error: any) {
-      log('sgdb response unreadable', { url, status: res.status, message: error?.message, stack: error?.stack });
-      const unreadable: any = new Error(t('PA_ERROR_SGDB_UNREADABLE', 'The SteamGridDB response could not be read.'));
-      unreadable.status = Number(res.status);
-      throw unreadable;
+    // The status and content type first: a non-JSON body (an outage page) is one plain sentence with what to do,
+    // never a parse error (sgdbResponse.ts). The detail stays in the log.
+    const read = await readSgdbBody(res);
+    if (!read.ok) {
+      log('sgdb response not usable', { url, status: res.status, contentType: sgdbHeader(res, 'content-type'), detail: read.detail });
+      const problem: any = new Error(t(read.problem, SGDB_PROBLEM_TEXT[read.problem]));
+      problem.status = Number(res.status);
+      throw problem;
     }
+    const assetRes: any = read.body;
 
     const ok = typeof res.ok === 'boolean' ? res.ok : (Number(res.status ?? 200) < 400);
     if (!ok || !assetRes?.success) {
