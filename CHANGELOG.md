@@ -1,3 +1,9 @@
+1.3.3
+
+- Quick Access > Artwork: each cover source shows a small dot (filled green when it is used, an empty ring
+  when it isn't) instead of the Enabled / Disabled word, so names like "Steam Store" show in full. The
+  button still says the source's name and whether it is used to screen readers.
+
 1.3.2
 
 - Quick Access: the coloured banner at the top is now Core's dark header (Armory, a small line under
