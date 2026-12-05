@@ -1,3 +1,8 @@
+1.3.2
+
+- Quick Access: the coloured banner at the top is now Core's dark header (Armory, a small line under
+  it, gunmetal), the same look as The Collector and Forge.
+
 1.3.1
 
 - When SteamGridDB answers with something that isn't usable (an outage page, a busy or failing

@@ -22,6 +22,7 @@ Changes made in the fork, starting in December 2026:
 - version 1.3.0;
 - 1.3.1: SteamGridDB answers are checked (status, content type) before they are read, with plain
   messages for a rejected key, a busy server and an unusable answer (`src/utils/sgdbResponse.ts`);
+- 1.3.2: Quick Access opens with Core's dark header instead of the coloured banner;
 - `legacy_migration.py`: a one-time copy of the Playhub Artworks settings, data and logs into the new
   folders;
 - `tools/package-release.py`: a local build of the installer ZIP.
