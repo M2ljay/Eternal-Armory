@@ -1,3 +1,14 @@
+1.3.4
+
+- Quick Access: the "Armory" card at the top is gone; the panel's title already says Armory, so the page
+  starts with SteamGridDB.
+- Get key and Save: the icon sits on the same line as the word.
+- Core's look and focus everywhere on the page: gunmetal cards, raised buttons with rounded corners and
+  platinum text, crimson for the chosen option, the progress bar and Restore Steam artwork (the amber is
+  gone). Focus follows Core: list rows and cover sources show the grey fill with a crimson bar at the
+  left; buttons, choices, the move arrows and the key field the grey fill with a crimson line underneath;
+  a crimson button keeps its colour and takes a white line. Small text is at least 12 px.
+
 1.3.3
 
 - Quick Access > Artwork: each cover source shows a small dot (filled green when it is used, an empty ring

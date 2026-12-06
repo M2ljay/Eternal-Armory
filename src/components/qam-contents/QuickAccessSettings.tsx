@@ -12,6 +12,7 @@ import {
 } from 'react-icons/fa';
 
 import MenuIcon from '../Icons/MenuIcon';
+import { CORE_FOCUS, focusCssText } from '../../utils/coreFocus';
 import useSettings from '../../hooks/useSettings';
 import { readApiKey } from '../../hooks/useSGDB';
 import {
@@ -124,11 +125,95 @@ const Progress: VFC<{ value: ZazaBatchProgress }> = ({ value }) => {
           {' · '}{t('PA_PROGRESS_SUMMARY', '{changed} applied · {skipped} skipped{failed}').replace('{changed}', String(value.changed)).replace('{skipped}', String(value.skipped)).replace('{failed}', value.failed ? ` · ${value.failed} ${t('PA_ERRORS', 'errors')}` : '')}
           {Boolean(value.removed) && <> · {t('PA_PERFECT_HERO_REMOVED_COUNT', '{count} Perfect Heroes removed').replace('{count}', String(value.removed))}</>}
         </span>
-        {value.lastError && <span style={{ color: '#ff9a9a' }}>{value.lastError}</span>}
+        {value.lastError && <span style={{ color: '#EA5A68' }}>{value.lastError}</span>}
       </div>
     </div>
   );
 };
+
+// Core's look inside Quick Access (Core by Eternal): gunmetal cards (10 px corners), raised buttons (9 px),
+// platinum text, one crimson accent, and Core's one focus standard (coreFocus.ts): list rows take the grey fill
+// with the crimson bar at the left, buttons and fields the grey fill with the crimson line underneath, a crimson
+// button keeps its crimson and takes a white line. The panel title already names the plugin, so the page opens
+// on its first section (Core's 3.4.11 tour 50: the Armory header card repeated it).
+// The two id-weight no-ops let these rules win over Core's generic Quick Access button rule.
+const QAM = '.pa-qam:not(#pa-core-a):not(#pa-core-b)';
+const FOCUSED = ':is(:focus,.gpfocus,:focus-within)';
+const C = { gunmetal: '#1A1D21', raised: '#2A2F36', platinum: '#D6DCE4', hint: '#9AA4AE', white: '#FFFFFF', crimson: CORE_FOCUS.bar, crimsonText: '#EA5A68', green: '#6FA37F' };
+const ROW = focusCssText('row', { important: true });
+const UNDER = focusCssText('under', { important: true });
+const PRIMARY = focusCssText('under', { fill: C.crimson, bar: C.white, important: true });
+const BUTTON = `background:${C.raised}!important;background-image:none!important;color:${C.platinum}!important;border:0!important;border-radius:9px!important;box-shadow:none!important`;
+
+export const ARMORY_QAM_CSS = [
+  '.pa-qam,.pa-qam *{box-sizing:border-box}',
+  '.pa-qam{width:100%;max-width:100%;min-width:0;display:flex;flex-direction:column;gap:14px;padding:0 2px 18px;overflow:hidden}',
+  `.pa-heading{margin:4px 2px -5px;color:${C.hint};font-size:13px;font-weight:700}`,
+  `.pa-help{display:block;margin-top:4px;color:${C.hint};font-size:13px;line-height:1.35}`,
+  // List rows (Other artwork, Clean unused): the row form.
+  '.pa-list{min-width:0;display:flex;flex-direction:column;gap:7px}',
+  `${QAM} .pa-card{width:100%!important;min-width:0!important;min-height:66px!important;height:auto!important;padding:11px 13px 11px 16px!important;${BUTTON}}`,
+  `${QAM} .pa-card${FOCUSED}{${ROW}}`,
+  `.pa-card strong{display:block;font-size:15px;line-height:1.2;color:${C.white}}`,
+  `.pa-card span{display:block;margin-top:4px;color:${C.hint};font-size:13px;line-height:1.35}`,
+  `${QAM} .pa-card${FOCUSED} span{color:${C.platinum}!important}`,
+  '.pa-card-content{width:100%;min-width:0;display:grid;grid-template-columns:24px minmax(0,1fr);align-items:center;gap:10px;text-align:left}',
+  '.pa-card-content>svg{width:19px;height:19px;justify-self:center}',
+  '.pa-card-content strong,.pa-card-content span{overflow-wrap:anywhere}',
+  // The key: a gunmetal card with the field (line form on focus) and two buttons whose icon sits on the words' line.
+  `.pa-key{width:100%;min-width:0;max-width:100%;padding:12px;border:0;background:${C.gunmetal};border-radius:10px;overflow:hidden}`,
+  `.pa-secret-focus{display:block;width:100%;min-width:0;max-width:100%;height:44px;border:0;border-radius:9px;outline:0;background:${C.raised};box-shadow:inset 0 -1px 0 ${C.hint};overflow:hidden}`,
+  `${QAM} .pa-secret-focus${FOCUSED}{${UNDER}}`,
+  `.pa-secret-input{display:block;width:100%;min-width:0;max-width:100%;height:42px;padding:0 12px;border:0;border-radius:9px;outline:0;background:transparent;color:${C.white};caret-color:${C.crimson};font:inherit;letter-spacing:.08em;-webkit-text-security:disc}`,
+  '.pa-key-actions{width:100%;min-width:0;display:grid;grid-template-columns:1fr;gap:7px;margin-top:8px}',
+  `${QAM} .pa-key-actions button{width:100%!important;min-width:0!important;min-height:44px!important;${BUTTON}}`,
+  `${QAM} .pa-key-actions button${FOCUSED}{${UNDER}}`,
+  '.pa-button-label{display:inline-flex;align-items:center;justify-content:center;gap:8px;line-height:1.2}',
+  '.pa-button-label>svg{flex:none;display:block;width:1em;height:1em;margin:0;position:relative;top:-.06em}',
+  // Batch progress: a crimson fill on a raised track.
+  `.pa-progress{min-width:0;display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:10px;background:${C.gunmetal}}`,
+  `.pa-progress-track{height:6px;overflow:hidden;border-radius:3px;background:${C.raised}}`,
+  `.pa-progress-track>div{height:100%;background:${C.crimson};transition:width .18s ease}`,
+  `.pa-progress-copy{display:flex;flex-direction:column;gap:2px;font-size:12px;color:${C.hint}}`,
+  `.pa-progress-copy strong{color:${C.white};font-size:13px}`,
+  // Choices: two buttons in a row (the line form on focus); the chosen one is crimson (white line on focus).
+  `.pa-choice{width:100%;min-width:0;padding:11px;border:0;border-radius:10px;background:${C.gunmetal}}`,
+  `.pa-choice-label{display:flex;align-items:center;gap:8px;margin-bottom:8px;color:${C.white};font-size:14px}`,
+  `.pa-choice-label svg{color:${C.platinum};flex:none}`,
+  '.pa-choice-buttons{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}',
+  `${QAM} .pa-choice-buttons button,${QAM} .pa-choice-toggle{min-width:0!important;height:42px!important;${BUTTON}}`,
+  `${QAM} .pa-choice-toggle{width:100%!important;height:44px!important}`,
+  `${QAM} .pa-choice-buttons button${FOCUSED},${QAM} .pa-choice-toggle${FOCUSED}{${UNDER}}`,
+  `${QAM} .pa-choice-buttons button.active,${QAM} .pa-choice-toggle.active{background:${C.crimson}!important;color:${C.white}!important}`,
+  `${QAM} .pa-choice-buttons button.active${FOCUSED},${QAM} .pa-choice-toggle.active${FOCUSED}{${PRIMARY}}`,
+  `.pa-glow{width:100%;min-width:0;padding:12px 12px 12px 16px;border:0;background:${C.gunmetal};border-radius:10px;display:grid;grid-template-columns:minmax(0,1fr) 42px;align-items:center;gap:10px}`,
+  `${QAM} .pa-glow${FOCUSED}{${ROW}}`,
+  `.pa-glow-label{grid-column:1/-1;font-size:14px;color:${C.white}}`,
+  `.pa-glow input[type=range]{width:100%!important;min-width:0!important;margin:0!important;display:block;accent-color:${C.crimson}}`,
+  `.pa-glow strong{justify-self:end;font-size:13px;color:${C.platinum};font-variant-numeric:tabular-nums}`,
+  // Cover source cards: rows (the row form), each with two move buttons (the line form).
+  `.pa-panel{width:100%;min-width:0;padding:12px;border:0;border-radius:10px;background:${C.gunmetal};display:flex;flex-direction:column;gap:10px}`,
+  `.pa-panel-head strong{display:block;font-size:15px;color:${C.white}}`,
+  `.pa-panel-head span{display:block;margin-top:3px;font-size:13px;line-height:1.35;color:${C.hint}}`,
+  '.pa-sources{display:flex;flex-direction:column;gap:5px}',
+  '.pa-source-row{display:grid!important;grid-template-columns:minmax(0,1fr) 38px 38px;gap:5px}',
+  `${QAM} .pa-source-name{min-width:0!important;min-height:40px!important;height:auto!important;padding:0 10px 0 16px!important;display:grid!important;grid-template-columns:16px minmax(0,1fr) 10px;align-items:center;gap:8px;text-align:left!important;${BUTTON}}`,
+  `${QAM} .pa-source-name${FOCUSED}{${ROW}}`,
+  '.pa-source-name.off .pa-source-label,.pa-source-name.off .pa-source-index{opacity:.5}',
+  `.pa-source-index{font-size:12px;color:${C.hint};font-variant-numeric:tabular-nums}`,
+  `.pa-source-label{font-size:14px;line-height:1.25;color:${C.white};white-space:normal;overflow-wrap:anywhere;padding:4px 0}`,
+  `.pa-source-dot{justify-self:end;width:9px;height:9px;border-radius:50%;box-sizing:border-box;border:1.5px solid rgba(214,220,228,.45);background:transparent}`,
+  `.pa-source-dot.on{border-color:${C.green};background:${C.green}}`,
+  `${QAM} .pa-source-move{min-width:0!important;width:38px!important;height:40px!important;padding:0!important;display:flex!important;align-items:center;justify-content:center;${BUTTON}}`,
+  `${QAM} .pa-source-move${FOCUSED}{${UNDER}}`,
+  `${QAM} .pa-source-move:disabled{opacity:.45!important}`,
+  '.pa-panel-actions{display:flex;flex-direction:column;gap:6px}',
+  `${QAM} .pa-panel-actions button{width:100%!important;min-width:0!important;height:42px!important;${BUTTON}}`,
+  `${QAM} .pa-panel-actions button${FOCUSED}{${UNDER}}`,
+  // Restore Steam artwork: a crimson outline at rest, Core's primary danger on focus (crimson fill, white line).
+  `${QAM} .pa-danger{width:100%!important;min-width:0!important;min-height:46px!important;border-radius:9px!important;display:flex!important;align-items:center;justify-content:center;gap:9px;background:${C.raised}!important;background-image:none!important;border:0!important;box-shadow:inset 0 0 0 1px ${C.crimson}!important;color:${C.crimsonText}!important;font-weight:600}`,
+  `${QAM} .pa-danger${FOCUSED}{${PRIMARY}}`,
+].join('');
 
 const QuickAccessSettings: VFC = () => {
   const { get, set } = useSettings();
@@ -326,13 +411,9 @@ const QuickAccessSettings: VFC = () => {
 
   return (
     <PanelSection>
-      <style>{`
-        .pa-qam,.pa-qam *{box-sizing:border-box}.pa-qam{width:100%;max-width:100%;min-width:0;display:flex;flex-direction:column;gap:14px;padding:0 2px 18px;overflow:hidden}.pa-intro{min-width:0;display:flex;flex-direction:column;gap:3px;padding:12px 14px;border:0;border-radius:0;background:#1A1D21;box-shadow:none}.pa-intro strong{display:block;font-size:15px;font-weight:600;line-height:1.2;letter-spacing:.02em;color:#D6DCE4}.pa-intro span{display:block;color:rgba(214,220,228,.58);font-size:12px;line-height:1.35}.pa-card strong{display:block;font-size:16px;line-height:1.2;color:#fff}.pa-card span,.pa-help{display:block;margin-top:4px;color:rgba(255,255,255,.62);font-size:12px;line-height:1.35}.pa-heading{margin:4px 2px -5px;color:rgba(255,255,255,.70);font-size:13px;font-weight:700}.pa-list{min-width:0;display:flex;flex-direction:column;gap:7px}.pa-card{width:100%!important;min-width:0!important;min-height:66px!important;height:auto!important;padding:11px 13px!important;border-radius:8px!important;background:rgba(255,255,255,.075)!important}.pa-card:focus,.pa-card.gpfocus{background:#f2b526!important;color:#171717!important;box-shadow:inset 0 0 0 2px rgba(255,255,255,.85)!important}.pa-card:focus strong,.pa-card:focus span,.pa-card.gpfocus strong,.pa-card.gpfocus span{color:#171717!important}.pa-card-content{width:100%;min-width:0;display:grid;grid-template-columns:24px minmax(0,1fr);align-items:center;gap:10px;text-align:left}.pa-card-content>svg{width:19px;height:19px;justify-self:center}.pa-card-content strong,.pa-card-content span{overflow-wrap:anywhere}.pa-key{width:100%;min-width:0;max-width:100%;padding:12px;border:1px solid rgba(255,255,255,.10);background:rgba(0,0,0,.16);border-radius:8px;overflow:hidden}.pa-secret-focus{display:block;width:100%;min-width:0;max-width:100%;height:44px;border:1px solid rgba(255,255,255,.18);border-radius:6px;outline:0;background:rgba(0,0,0,.32);overflow:hidden}.pa-secret-focus.gpfocus,.pa-secret-focus:focus,.pa-secret-focus:focus-within{border-color:#f6b928;box-shadow:0 0 0 2px #f6b928}.pa-secret-input{display:block;width:100%;min-width:0;max-width:100%;height:42px;padding:0 12px;border:0;border-radius:5px;outline:0;background:transparent;color:#fff;font:inherit;letter-spacing:.08em;-webkit-text-security:disc}.pa-key-actions{width:100%;min-width:0;display:grid;grid-template-columns:1fr;gap:7px;margin-top:8px}.pa-key-actions button{width:100%!important;min-width:0!important;min-height:44px!important;border-radius:8px!important}.pa-progress{min-width:0;display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:8px;background:rgba(0,0,0,.22)}.pa-progress-track{height:6px;overflow:hidden;border-radius:3px;background:rgba(255,255,255,.14)}.pa-progress-track>div{height:100%;background:#f6b928;transition:width .18s ease}.pa-progress-copy{display:flex;flex-direction:column;gap:2px;font-size:11px;color:rgba(255,255,255,.58)}.pa-progress-copy strong{color:#fff;font-size:12px}.pa-choice{width:100%;min-width:0;padding:11px;border:1px solid rgba(255,255,255,.10);border-radius:8px;background:rgba(0,0,0,.16)}.pa-choice-label{display:flex;align-items:center;gap:8px;margin-bottom:8px;color:#fff;font-size:14px}.pa-choice-label svg{color:#f6b928}.pa-choice-buttons{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.pa-choice-buttons button{min-width:0!important;height:42px!important;border-radius:7px!important}.pa-choice-buttons button.active{background:#f2b526!important;color:#171717!important}.pa-choice-buttons button:focus,.pa-choice-buttons button.gpfocus{box-shadow:inset 0 0 0 2px #fff!important}.pa-choice-buttons button.active:focus,.pa-choice-buttons button.active.gpfocus{color:#171717!important}.pa-choice-toggle{width:100%!important;min-width:0!important;height:44px!important;border-radius:7px!important}.pa-choice-toggle.active{background:#f2b526!important;color:#171717!important}.pa-glow{width:100%;min-width:0;padding:12px;border:1px solid rgba(255,255,255,.10);background:rgba(0,0,0,.16);border-radius:8px;display:grid;grid-template-columns:minmax(0,1fr) 42px;align-items:center;gap:10px}.pa-glow:focus,.pa-glow.gpfocus{box-shadow:inset 0 0 0 2px #f6b928}.pa-glow-label{grid-column:1/-1;font-size:14px;color:#fff}.pa-glow input[type=range]{width:100%!important;min-width:0!important;margin:0!important;display:block}.pa-glow strong{justify-self:end;font-size:13px;color:rgba(255,255,255,.72);font-variant-numeric:tabular-nums}.pa-panel{width:100%;min-width:0;padding:12px;border:1px solid rgba(255,255,255,.10);border-radius:10px;background:rgba(0,0,0,.20);display:flex;flex-direction:column;gap:10px}.pa-panel-head strong{display:block;font-size:15px;color:#fff}.pa-panel-head span{display:block;margin-top:3px;font-size:12px;line-height:1.35;color:rgba(255,255,255,.60)}.pa-sources{display:flex;flex-direction:column;gap:5px}.pa-source-row{display:grid!important;grid-template-columns:minmax(0,1fr) 38px 38px;gap:5px}.pa-source-name{min-width:0!important;min-height:40px!important;height:auto!important;padding:0 10px!important;border-radius:7px!important;display:grid!important;grid-template-columns:16px minmax(0,1fr) 10px;align-items:center;gap:8px;text-align:left!important;background:rgba(255,255,255,.07)!important}.pa-source-name.off .pa-source-label,.pa-source-name.off .pa-source-index{opacity:.5}.pa-source-name:focus,.pa-source-name.gpfocus{background:rgba(255,255,255,.22)!important;box-shadow:inset 0 0 0 2px #f6b928!important}.pa-source-index{font-size:11px;color:rgba(255,255,255,.45);font-variant-numeric:tabular-nums}.pa-source-label{font-size:13px;line-height:1.25;color:#fff;white-space:normal;overflow-wrap:anywhere;padding:4px 0}.pa-source-dot{justify-self:end;width:9px;height:9px;border-radius:50%;box-sizing:border-box;border:1.5px solid rgba(214,220,228,.45);background:transparent}.pa-source-dot.on{border-color:#6FA37F;background:#6FA37F}.pa-source-name:focus .pa-source-label,.pa-source-name.gpfocus .pa-source-label{color:#fff}.pa-source-move{min-width:0!important;width:38px!important;height:40px!important;padding:0!important;border-radius:7px!important;display:flex!important;align-items:center;justify-content:center}.pa-panel-actions{display:flex;flex-direction:column;gap:6px}.pa-panel-actions button{width:100%!important;min-width:0!important;height:42px!important;border-radius:7px!important}.pa-danger{width:100%!important;min-width:0!important;min-height:46px!important;border-radius:8px!important;display:flex!important;align-items:center;justify-content:center;gap:9px;background:rgba(200,42,42,.20)!important;border:1px solid rgba(232,72,72,.55)!important;color:#ff9a9a!important;font-weight:600}.pa-danger:focus,.pa-danger.gpfocus{background:#c62828!important;color:#fff!important;box-shadow:inset 0 0 0 2px rgba(255,255,255,.85)!important}
-      `}</style>
+      <style>{ARMORY_QAM_CSS}</style>
       <PanelSectionRow>
         <div className="pa-qam">
-          {/* Armory 1.3.2: Core's dark header (name, small subtitle, gunmetal), as The Collector and Forge use. */}
-          <div className="pa-intro" data-core-header="armory"><strong>Armory</strong><span>{t('PA_TAGLINE', "Covers, backgrounds and logos. Exactly how you want them.")}</span></div>
           <div className="pa-heading">SteamGridDB</div>
           <div className="pa-key">
             <Field label={t('PA_PERSONAL_API_KEY', "Personal API key")} childrenLayout="below">
@@ -352,8 +433,8 @@ const QuickAccessSettings: VFC = () => {
               </Focusable>
             </Field>
             <Focusable className="pa-key-actions" flow-children="horizontal">
-              <DialogButton onClick={() => openExternal('https://www.steamgriddb.com/profile/preferences/api')}><FaExternalLinkAlt /> {t('PA_GET_KEY', 'Get key')}</DialogButton>
-              <DialogButton disabled={savingApiKey || apiKey.trim() === savedApiKey} onClick={() => void saveApiKey()}><FaKey /> {savingApiKey ? t('PA_SAVING', "Saving…") : t('PA_SAVE', "Save")}</DialogButton>
+              <DialogButton onClick={() => openExternal('https://www.steamgriddb.com/profile/preferences/api')}><span className="pa-button-label"><FaExternalLinkAlt aria-hidden="true" /><span>{t('PA_GET_KEY', 'Get key')}</span></span></DialogButton>
+              <DialogButton disabled={savingApiKey || apiKey.trim() === savedApiKey} onClick={() => void saveApiKey()}><span className="pa-button-label"><FaKey aria-hidden="true" /><span>{savingApiKey ? t('PA_SAVING', "Saving…") : t('PA_SAVE', "Save")}</span></span></DialogButton>
             </Focusable>
           </div>
           <div className="pa-heading">{t('PA_ARTWORK', "Artwork")}</div>

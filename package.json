@@ -1,6 +1,6 @@
 {
   "name": "eternal-armory",
-  "version": "1.3.3",
+  "version": "1.3.4",
   "description": "Armory: a controller-first Steam artwork manager for Core by Eternal, based on Playhub Artworks by LoZazaMastro.",
   "type": "module",
   "scripts": {

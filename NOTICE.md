@@ -25,6 +25,9 @@ Changes made in the fork, starting in December 2026:
 - 1.3.2: Quick Access opens with Core's dark header instead of the coloured banner;
 - 1.3.3: Portrait and other cover sources show a small status dot instead of the Enabled / Disabled
   word, so source names show in full;
+- 1.3.4: Quick Access drops the header card that repeated the panel title, aligns the Get key / Save
+  icons with their words, and follows Core's colours and focus standard (`src/utils/coreFocus.ts`, a
+  copy of Core's);
 - `legacy_migration.py`: a one-time copy of the Playhub Artworks settings, data and logs into the new
   folders;
 - `tools/package-release.py`: a local build of the installer ZIP.
