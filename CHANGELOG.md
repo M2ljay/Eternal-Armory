@@ -1,3 +1,14 @@
+1.3.6
+
+Primary buttons follow Core's new rule (the same in Armory, Awesome Mix and The Collector).
+
+- Download and apply and Apply filters no longer sit in crimson at rest: they look like every other
+  button (platinum words on the background). Focused, they turn crimson and show a short white line
+  underneath (28 x 3 px, centred, 4 px up from the bottom, inside the button). No gradient, no ring.
+- Restore Steam artwork in Quick Access keeps its crimson words at rest and takes the same focus.
+- The starfield behind every black background is drawn at the screen's full resolution
+  (devicePixelRatio), so the stars stay sharp on a 4K TV. It is still Core's own generator.
+
 1.3.5
 
 Armory now looks like Core everywhere, not only in Quick Access (Core's 3.4.15 list, 34).

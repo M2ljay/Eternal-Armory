@@ -34,6 +34,9 @@ Changes made in the fork, starting in December 2026:
   `src/styles/_core.scss`), Core's focus standard with the short line for compact controls and art
   (`src/utils/armoryPageCss.ts`), Steam's own toggles, and "Core" instead of "Playhub" in two
   setting descriptions;
+- 1.3.6: primary buttons (Download and apply, Apply filters) rest like the other buttons and turn
+  crimson with a short white line only when focused (`focusPrimaryRule` in `src/utils/coreFocus.ts`);
+  `src/components/CoreStars.tsx` draws Core's starfield at devicePixelRatio;
 - `legacy_migration.py`: a one-time copy of the Playhub Artworks settings, data and logs into the new
   folders;
 - `tools/package-release.py`: a local build of the installer ZIP.

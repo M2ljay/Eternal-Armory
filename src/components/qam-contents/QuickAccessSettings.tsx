@@ -12,7 +12,7 @@ import {
 } from 'react-icons/fa';
 
 import MenuIcon from '../Icons/MenuIcon';
-import { focusCssText, focusShortLayers } from '../../utils/coreFocus';
+import { focusCssText, focusPrimaryRule, focusShortLayers, primaryRestRule } from '../../utils/coreFocus';
 import useSettings from '../../hooks/useSettings';
 import { readApiKey } from '../../hooks/useSGDB';
 import {
@@ -138,9 +138,10 @@ const Progress: VFC<{ value: ZazaBatchProgress }> = ({ value }) => {
 // unused, the cover sources) the crimson bar in its own gutter at the left (text starts 16 px in, the bar ends 9 px
 // in); everything compact (buttons, the two-way choices, the move arrows) a short crimson line underneath, inside the
 // box; the key field the line underneath. A chosen option (Portrait / Square) reads like Core's open tab: white label
-// and the short crimson line, no plate. Restore Steam artwork: crimson words at rest, crimson plate with a white line
-// on focus. Yes/No settings are Steam's own toggles (ToggleField), which Core styles. Core's type scale: 16 / 13.6 /
-// 12 px. The panel title already names the plugin, so the page opens on its first section (Core's 3.4.11 tour 50).
+// and the short crimson line, no plate. Restore Steam artwork: crimson words at rest; on focus Core's primary focus
+// (1.3.6: flat crimson, the short white line 4 px up as a solid ::after, no gradient, no ring). Yes/No settings are
+// Steam's own toggles (ToggleField), which Core styles. Core's type scale: 16 / 13.6 / 12 px. The panel
+// title already names the plugin, so the page opens on its first section (Core's 3.4.11 tour 50).
 // The two id-weight no-ops let these rules win over Core's generic Quick Access button rule.
 const QAM = '.pa-qam:not(#pa-core-a):not(#pa-core-b)';
 const FOCUSED = ':is(:focus,.gpfocus,:focus-within)';
@@ -148,7 +149,6 @@ const C = { platinum: CORE.platinum, hint: CORE.hint, white: CORE.white, raised:
 const ROW = focusCssText('row', { important: true });
 const SHORT = focusCssText('short', { important: true });
 const UNDER = focusCssText('under', { important: true });
-const PRIMARY = focusCssText('short', { fill: C.crimson, bar: C.white, important: true });
 const CHOSEN = Object.entries({ 'background-color': 'transparent', ...focusShortLayers(C.crimson), color: C.white })
   .map(([key, value]) => `${key}:${value}!important`).join(';');
 const BUTTON = `background:transparent!important;background-image:none!important;color:${C.platinum}!important;border:0!important;border-radius:9px!important;box-shadow:none!important`;
@@ -221,9 +221,10 @@ export const ARMORY_QAM_CSS = [
   '.pa-panel-actions{display:flex;flex-direction:column;gap:4px}',
   `${QAM} .pa-panel-actions button{width:100%!important;min-width:0!important;height:42px!important;${BUTTON}}`,
   `${QAM} .pa-panel-actions button${FOCUSED}{${SHORT}}`,
-  // Restore Steam artwork: crimson words at rest, Core's primary danger on focus (crimson plate, white short line).
+  // Restore Steam artwork: crimson words at rest, Core's primary focus (crimson, white short line) on focus.
   `${QAM} .pa-danger{width:100%!important;min-width:0!important;min-height:46px!important;border-radius:9px!important;display:flex!important;align-items:center;justify-content:center;gap:9px;background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;color:${C.crimsonText}!important;font-weight:600}`,
-  `${QAM} .pa-danger${FOCUSED}{${PRIMARY}}`,
+  primaryRestRule(`${QAM} .pa-danger`, { important: true }),
+  focusPrimaryRule(`${QAM} .pa-danger${FOCUSED}`, { important: true }),
 ].join('');
 
 const QuickAccessSettings: VFC = () => {

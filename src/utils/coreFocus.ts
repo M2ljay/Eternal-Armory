@@ -136,3 +136,34 @@ export function focusTileRule(selectors: string | string[], options: { bar?: str
   const css = (values: Record<string, string>) => Object.entries(values).map(([key, value]) => `${key}:${value}${bang}`).join(";");
   return `${list.join(",")}{${css(focusDeclarations("tile"))}}${list.map((selector) => `${selector}::after`).join(",")}{${css(focusShortMark(options.bar ?? CORE_FOCUS.bar))}}`;
 }
+
+// Armory 1.3.6 (owner decision for Core's three plugins): primary buttons (Download and apply, Apply filters, Core's
+// Play) are gunmetal at rest, the same resting look as every other button, with no crimson fill. Focused, they turn
+// flat crimson and show the short white line: 28 x 3 px, centred, 4 px up from the bottom, inside the button. The line
+// is a solid ::after, not gradient layers, and nothing draws a ring or an outline.
+export const CORE_PRIMARY = {
+  fill: "#E0314A",
+  line: "#FFFFFF",
+  text: "#FFFFFF",
+  short: { widthPx: 28, heightPx: 3, bottomPx: 4 },
+} as const;
+
+// A primary button's whole focus: the flat crimson fill on the button (any gradient or ring cleared) and the white line
+// as its ::after. The button must be positioned (primaryRestDeclarations sets that) for the line to sit inside it.
+export function focusPrimaryRule(selectors: string | string[], options: { important?: boolean } = {}): string {
+  const list = (Array.isArray(selectors) ? selectors : [selectors]).filter(Boolean);
+  if (!list.length) return "";
+  const bang = options.important ? " !important" : "";
+  const css = (values: Record<string, string>) => Object.entries(values).map(([key, value]) => `${key}:${value}${bang}`).join(";");
+  const button = { "background-color": CORE_PRIMARY.fill, "background-image": "none", color: CORE_PRIMARY.text, "box-shadow": "none", border: "0", ...CLEARED };
+  return `${list.join(",")}{${css(button)}}${list.map((selector) => `${selector}::after`).join(",")}{${css(focusShortMark(CORE_PRIMARY.line, CORE_PRIMARY.short))}}`;
+}
+
+// What a primary button needs at rest besides the plugin's ordinary button look: a position for its ::after, and no
+// line until it is focused.
+export function primaryRestRule(selectors: string | string[], options: { important?: boolean } = {}): string {
+  const list = (Array.isArray(selectors) ? selectors : [selectors]).filter(Boolean);
+  if (!list.length) return "";
+  const bang = options.important ? " !important" : "";
+  return `${list.join(",")}{position:relative${bang}}${list.map((selector) => `${selector}::after`).join(",")}{content:none${bang}}`;
+}

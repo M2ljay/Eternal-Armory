@@ -13,10 +13,12 @@
 // No large gunmetal boxes (Vonn, 3.4.15): items sit straight on the starfield under small grey section headings, nothing
 // has a plate at rest, and only the focused item takes the grey #4B545D plate with its crimson marker. A chosen option
 // (Portrait / Square, Logo / Background, a filter choice) shows as the open tab does: white label, short crimson line,
-// no plate. The two primary actions (Download and apply, Apply filters) stay crimson, like Core's Play.
+// no plate. The two primary actions (Download and apply, Apply filters), 1.3.6: gunmetal at rest like every other
+// button (no crimson fill); focused, flat crimson with the short white line 4 px up, inside the button
+// (focusPrimaryRule: a solid ::after, no gradient, no ring).
 
 import { CORE } from './corePalette';
-import { focusCssText, focusShortLayers, focusTileRule } from './coreFocus';
+import { focusCssText, focusPrimaryRule, focusShortLayers, focusTileRule, primaryRestRule } from './coreFocus';
 
 // The panels Armory opens with showModal are not inside #sgdb-wrap, so the scope lists them too. :is() takes the id's
 // weight for every match, and the two id-weight no-ops let these rules win over Core's generic Steam button rules.
@@ -28,11 +30,9 @@ const ROW = focusCssText('row', { important: true });
 const ROW_CHOSEN = focusCssText('row', { fill: CORE.gunmetalRaised, important: true });
 const SHORT = focusCssText('short', { important: true });
 const UNDER = focusCssText('under', { important: true });
-const PRIMARY = focusCssText('short', { fill: CORE.crimson, bar: CORE.white, important: true });
 const bang = (values: Record<string, string>) => Object.entries(values).map(([key, value]) => `${key}:${value}!important`).join(';');
 const OPEN_TAB = bang({ 'background-color': 'transparent', ...focusShortLayers(CORE.crimson), color: CORE.white });
 const BUTTON = `background:transparent!important;background-image:none!important;color:${CORE.platinum}!important;border:0!important;border-radius:9px!important;box-shadow:none!important;outline:none!important;filter:none!important;transform:none!important`;
-const PRIMARY_REST = `background:${CORE.crimson}!important;background-image:none!important;color:${CORE.white}!important`;
 
 const BUTTONS = [
   '.pa-action', '.pa-slot-actions button', '.pa-editor-row button', '.pa-editor-wide', '.pa-check', '.pa-choice-pill',
@@ -56,8 +56,9 @@ export const ARMORY_PAGE_CSS = [
   `${S} .pa-filter-game-value${HOVER}{${UNDER}}`,
   `${all(CHOSEN_FORM)}{${OPEN_TAB}}`,
   `${all(CHOSEN_FORM, HOVER)}{${SHORT}}`,
-  `${all(PRIMARY_FORM)}{${PRIMARY_REST}}`,
-  `${all(PRIMARY_FORM, HOVER)}{${PRIMARY}}`,
+  // Primary actions: the button look above at rest; crimson and the white short line only on focus.
+  primaryRestRule(PRIMARY_FORM.map((selector) => `${S} ${selector}`), { important: true }),
+  focusPrimaryRule(PRIMARY_FORM.map((selector) => `${S} ${selector}${HOVER}`), { important: true }),
   // Tabs: no box at rest, 12 px uppercase labels; one short marker inside the box (see above).
   `${S} .pa-ws-tabs button{background:transparent!important;background-image:none!important;color:${CORE.platinum}!important;border:0!important;border-radius:9px!important;box-shadow:none!important;outline:none!important;filter:none!important;transform:none!important}`,
   `${S} .pa-ws-tabs button.active{${OPEN_TAB}}`,

@@ -6,9 +6,9 @@ import { CORE } from '../utils/corePalette';
 /*
   Core's drifting starfield behind Armory's black backgrounds (Core's rule: "black means starfield"), the same field
   and depth model as Core's own pages (src/utils/coreStarfield.ts, a copy of Core's). Adapted from Core's CoreStars.tsx:
-  it fills the nearest positioned parent, sits under the content (z-index 0; the content above it is positioned with a
-  higher z-index), draws at most STARFIELD_FPS frames a second, and holds still while a game runs, while the page is
-  hidden and under reduced motion.
+  it draws at devicePixelRatio (Core's draws at CSS pixels), fills the nearest positioned parent, sits under the
+  content (z-index 0; the content above it is positioned with a higher z-index), draws at most STARFIELD_FPS frames a
+  second, and holds still while a game runs, while the page is hidden and under reduced motion.
 */
 const CoreStars: VFC<{ className?: string }> = ({ className }) => {
   const canvas = useRef<HTMLCanvasElement | null>(null);
@@ -29,13 +29,21 @@ const CoreStars: VFC<{ className?: string }> = ({ className }) => {
         return false;
       }
     };
+    // 1.3.6: sharp at devicePixelRatio (owner rule: Core's high-resolution starfield, never an upscaled image). The
+    // backing store is the element's size in device pixels; the field draws in CSS pixels through the scale, so the
+    // star count and sizes match Core's pages and every star is rasterised at the screen's own resolution.
     const paint = () => {
-      const width = Math.round(element.clientWidth);
-      const height = Math.round(element.clientHeight);
-      if (element.width !== width) element.width = width;
-      if (element.height !== height) element.height = height;
+      const width = element.clientWidth;
+      const height = element.clientHeight;
+      const ratio = Math.max(1, Number(view.devicePixelRatio) || 1);
+      const pixelWidth = Math.max(1, Math.round(width * ratio));
+      const pixelHeight = Math.max(1, Math.round(height * ratio));
+      if (element.width !== pixelWidth) element.width = pixelWidth;
+      if (element.height !== pixelHeight) element.height = pixelHeight;
       const context = element.getContext('2d');
-      if (context) field.draw(context, width, height);
+      if (!context || !(width > 0) || !(height > 0)) return;
+      context.setTransform(pixelWidth / width, 0, 0, pixelHeight / height, 0, 0);
+      field.draw(context, width, height);
     };
     const tick = (time: number) => {
       frame = undefined;

@@ -58,9 +58,8 @@ test('the game page: rows take the bar, compact controls the short line, art the
   assert.ok(css.includes(`${S} .pa-logo-frame.gpfocus::after`));
   assert.ok(css.includes(`${S} .pa-ws-tabs:focus-within button.active:not(:focus):not(.gpfocus){background-image:none!important}`), 'one tab marker while the row has focus');
   assert.doesNotMatch(css, /0 0 0 \dpx #000000/, 'no ring');
-  // No plates at rest: buttons are transparent; only the primary actions stay crimson.
+  // No plates at rest: buttons are transparent (1.3.6: the primary actions too, see coreLook136.test.cjs).
   assert.match(css, /\.pa-action[^{]*\{background:transparent!important/);
-  assert.match(css, /\.pa-details-apply,[^{]*\.pa-filters-apply\{background:#E0314A!important/);
 });
 
 test('no large gunmetal boxes: page, panels and Quick Access items sit on the background', () => {
@@ -96,7 +95,6 @@ test("Quick Access: rows the bar, compact buttons the short line, Steam's own to
     assert.ok(qamCss.includes(`\${QAM} ${selector}\${FOCUSED}{\${SHORT}}`), `${selector}: short line`);
   }
   assert.ok(qamCss.includes('${QAM} .pa-secret-focus${FOCUSED}{${UNDER}}'), 'the key field keeps the line');
-  assert.match(qam, /const PRIMARY = focusCssText\('short', \{ fill: C\.crimson, bar: C\.white, important: true \}\);/);
   // Rows keep their text clear of the bar's gutter (the bar ends 9 px in).
   assert.match(qamCss, /\.pa-card\{[^`]*padding:10px 12px 10px 16px/);
   assert.match(qamCss, /\.pa-source-name\{[^`]*padding:0 10px 0 16px/);
