@@ -1,3 +1,11 @@
+1.3.7
+
+Core's starfield is refreshed to Core 3.4.18's copy.
+
+- `src/utils/coreStarfield.ts` carries Core's current generator: it now also holds Core's
+  device-resolution helpers (`backingScale`, `prepareSurface`, `STARFIELD_MAX_DPR`,
+  `STARFIELD_MAX_BACKING`). Nothing you see changes: Armory's stars are drawn as in 1.3.6.
+
 1.3.6
 
 Primary buttons follow Core's new rule (the same in Armory, Awesome Mix and The Collector).

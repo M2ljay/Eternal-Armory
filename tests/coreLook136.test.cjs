@@ -81,12 +81,16 @@ test('the sources: no crimson resting rule for a primary, and the comments say t
   assert.doesNotMatch(qam, /const PRIMARY = /);
 });
 
-test('version 1.3.6 everywhere it is written', () => {
+test('the version (1.3.7) is the same everywhere it is written', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-  assert.equal(pkg.version, '1.3.6');
-  assert.equal(JSON.parse(fs.readFileSync(path.join(root, '.playhub-release.json'), 'utf8')).version, '1.3.6');
-  assert.match(read('utils/build.ts'), /ARTWORKS_BUILD = '1\.3\.6'/);
-  assert.match(fs.readFileSync(path.join(root, 'CHANGELOG.md'), 'utf8'), /^1\.3\.6\r?\n/);
+  const v = pkg.version;
+  assert.equal(v, '1.3.7');
+  const esc = v.replace(/\./g, '\\.');
+  assert.equal(JSON.parse(fs.readFileSync(path.join(root, '.playhub-release.json'), 'utf8')).version, v);
+  assert.match(read('utils/build.ts'), new RegExp(`ARTWORKS_BUILD = '${esc}'`));
+  assert.match(fs.readFileSync(path.join(root, 'main.py'), 'utf8'), new RegExp(`PLUGIN_USER_AGENT = 'Eternal-Armory/${esc}'`));
+  assert.match(fs.readFileSync(path.join(root, 'provider_search.py'), 'utf8'), new RegExp(` Eternal-Armory/${esc}'`));
+  assert.match(fs.readFileSync(path.join(root, 'CHANGELOG.md'), 'utf8'), new RegExp(`^${esc}\\r?\\n`));
 });
 
 test("the starfield: Core's generator verbatim (body equal to Core's copy), drawn at devicePixelRatio", () => {

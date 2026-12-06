@@ -37,6 +37,8 @@ Changes made in the fork, starting in December 2026:
 - 1.3.6: primary buttons (Download and apply, Apply filters) rest like the other buttons and turn
   crimson with a short white line only when focused (`focusPrimaryRule` in `src/utils/coreFocus.ts`);
   `src/components/CoreStars.tsx` draws Core's starfield at devicePixelRatio;
+- 1.3.7: `src/utils/coreStarfield.ts` refreshed to Core 3.4.18's copy (adds Core's device-resolution
+  helpers `backingScale` and `prepareSurface`);
 - `legacy_migration.py`: a one-time copy of the Playhub Artworks settings, data and logs into the new
   folders;
 - `tools/package-release.py`: a local build of the installer ZIP.
