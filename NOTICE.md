@@ -28,6 +28,12 @@ Changes made in the fork, starting in December 2026:
 - 1.3.4: Quick Access drops the header card that repeated the panel title, aligns the Get key / Save
   icons with their words, and follows Core's colours and focus standard (`src/utils/coreFocus.ts`, a
   copy of Core's);
+- 1.3.5: the game page, its panels and Quick Access follow Core's look: black backgrounds with Core's
+  drifting starfield (`src/utils/coreStarfield.ts`, a copy of Core's; `src/components/CoreStars.tsx`),
+  no large gunmetal boxes, Core's palette and type scale (`src/utils/corePalette.ts`,
+  `src/styles/_core.scss`), Core's focus standard with the short line for compact controls and art
+  (`src/utils/armoryPageCss.ts`), Steam's own toggles, and "Core" instead of "Playhub" in two
+  setting descriptions;
 - `legacy_migration.py`: a one-time copy of the Playhub Artworks settings, data and logs into the new
   folders;
 - `tools/package-release.py`: a local build of the installer ZIP.

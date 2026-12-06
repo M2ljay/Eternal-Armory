@@ -19,6 +19,7 @@ import {
   showLogo,
   writeLogoPosition,
 } from '../utils/logoControl';
+import CoreStars from '../components/CoreStars';
 
 /*
   Why this was a trap you could not get out of.
@@ -228,6 +229,7 @@ const LogoPositionerModal: FC<{ closeModal?: () => void; appId: number }> = ({ c
           [GamepadButton.BUMPER_RIGHT]: t('PA_NEXT_ANCHOR', 'Next anchor'),
         }}
       >
+        <CoreStars />
         <div className="pa-logo-stage">
           {/*
             The stage itself takes the focus: a focusable element is the only thing the

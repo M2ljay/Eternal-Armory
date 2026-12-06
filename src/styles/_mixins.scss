@@ -16,15 +16,12 @@
   }
 }
 
+// Art never takes an outline or a ring: its focus is Core's short crimson line inside the tile (armoryPageCss.ts).
 @mixin cursor-outline($initial) {
   @if $initial {
-    outline-style: solid;
-    outline-color: transparent;
-    outline-width: 2px;
-    transition: outline-color ease-in-out 200ms;
+    outline: none;
   } @else {
     cursor: pointer;
-    outline-color: rgba(255, 255, 255, .5);
   }
 }
 
@@ -40,6 +37,7 @@
       position: relative;
       width: 100%;
       margin-top: auto;
+      border-radius: $core-radius-tile;
       @include cursor-outline(true);
       /* aspect-ratio: 2/3; CEF version doesn't support this, gotta do it the painful way */
 
@@ -103,6 +101,8 @@
         right: 0;
         top: 0;
         bottom: 0;
+        border-radius: $core-radius-tile;
+        overflow: hidden;
         img,
         video {
           position: absolute;
@@ -137,15 +137,15 @@
       margin-top: .35em;
       overflow: hidden;
       border-radius: 3px;
-      background: rgba(255, 255, 255, .14);
+      background: $core-raised;
       > div {
         height: 100%;
         border-radius: inherit;
-        background: #f6b928;
+        background: $core-crimson;
         transition: width 180ms linear, background-color 180ms ease;
       }
-      &.success > div { background: #45c978; }
-      &.error > div { background: #ff5d5d; }
+      &.success > div { background: $core-ok; }
+      &.error > div { background: $core-crimson-text; }
       &.indeterminate > div {
         width: 38%;
         animation: pa-artwork-download 1.05s ease-in-out infinite;
@@ -158,8 +158,8 @@
       justify-content: space-between;
       gap: .65em;
       padding-top: .38em;
-      color: rgba(255, 255, 255, .62);
-      font-size: .64em;
+      color: $core-hint;
+      font-size: $core-text-small;
       line-height: 1.2;
       > span {
         min-width: 0;
@@ -178,7 +178,7 @@
       margin-top: auto;
       overflow: hidden;
       z-index: 4 + $zIndexAboveRing; // above blur
-      text-shadow: 0px 1px 1px #000;
+      text-shadow: 0px 1px 1px $core-black;
       > span {
         white-space: nowrap;
         overflow: hidden;
@@ -209,7 +209,7 @@
         padding: .3em .8em;
         min-height: 2em;
         gap: .3em;
-        border-radius: 0 5px 5px 0;
+        border-radius: 0 $core-radius-small $core-radius-small 0;
         transition: transform $easeOutCubic 300ms;
         will-change: transform;
         @for $i from 1 through 5 {
@@ -222,11 +222,11 @@
         right: auto;
         left: 0;
         .chip {
-          border-radius: 5px 0 0 5px;
+          border-radius: $core-radius-small 0 0 $core-radius-small;
         }
       }
     }
-    // Add outline on hover
+    // Hover: the pointer only (the short line comes from armoryPageCss.ts)
     .image-wrap:hover {
       @include cursor-outline(false);
     }
@@ -246,12 +246,12 @@
       .chips {
         > .chip {
           transform: translateX(calc(100% - 1px));
-          box-shadow: 1px 2px 3px rgba(#000, .25);
+          box-shadow: none;
         }
         &.chips-left {
           > .chip {
             transform: translateX(calc(-100% + 1px));
-            box-shadow: -2px 2px 3px rgba(#000, .25);
+            box-shadow: none;
           }
         }
       }

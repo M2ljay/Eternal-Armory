@@ -23,23 +23,12 @@ test('Get key and Save: the icon and the word share one centred line', () => {
   assert.match(qam, /'\.pa-button-label>svg\{flex:none;display:block;width:1em;height:1em;/);
 });
 
-test("Core's focus standard: rows the bar, buttons and fields the line, crimson buttons a white line", () => {
+// The focus and colour checks of 1.3.4 moved to tests/coreLook135.test.cjs: 1.3.5 follows Core's 3.4.15 rules (short
+// line for compact things, no gunmetal boxes), which replace 1.3.4's line form on buttons and its gunmetal cards.
+test('the focus standard copy still carries the grey fill and crimson of Core', () => {
   assert.equal(focus.CORE_FOCUS.fill, '#4B545D');
   assert.equal(focus.CORE_FOCUS.bar, '#E0314A');
   const row = focus.focusCssText('row'), under = focus.focusCssText('under');
-  assert.match(row, /background-color:#4B545D/); assert.match(row, /background-size:100% 100%, 100% 100%, 3px calc\(100% - 19px\)/);
+  assert.match(row, /background-size:100% 100%, 100% 100%, 3px calc\(100% - 19px\)/);
   assert.match(under, /background-size:100% 100%, 100% 100%, calc\(100% - 23px\) 3px/);
-  for (const selector of ['.pa-card', '.pa-source-name', '.pa-glow']) assert.ok(qam.includes(`\${QAM} ${selector}\${FOCUSED}{\${ROW}}`), `${selector}: row`);
-  for (const selector of ['.pa-secret-focus', '.pa-key-actions button', '.pa-source-move', '.pa-panel-actions button']) assert.ok(qam.includes(`\${QAM} ${selector}\${FOCUSED}{\${UNDER}}`), `${selector}: line`);
-  assert.match(qam, /\.pa-danger\$\{FOCUSED\}\{\$\{PRIMARY\}\}/);
-  assert.match(qam, /const PRIMARY = focusCssText\('under', \{ fill: C\.crimson, bar: C\.white, important: true \}\);/);
-});
-
-test('Core colours only: no amber, no pink, no white focus outline; cards 10 px, buttons 9 px; text at least 12 px', () => {
-  const css = qam.slice(qam.indexOf('export const ARMORY_QAM_CSS'), qam.indexOf('const QuickAccessSettings'));
-  assert.doesNotMatch(qam, /#f2b526|#f6b928|#ff9a9a|#c62828|#FF567D/i);
-  assert.doesNotMatch(css, /inset 0 0 0 2px/);
-  assert.match(css, /border-radius:9px!important/);
-  assert.match(css, /\.pa-panel\{[^`]*border-radius:10px/);
-  for (const [, size] of css.matchAll(/font-size:(\d+)px/g)) assert.ok(Number(size) >= 12, `font-size ${size}px`);
 });

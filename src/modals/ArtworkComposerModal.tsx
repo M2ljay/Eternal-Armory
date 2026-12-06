@@ -21,6 +21,8 @@ import {
   releaseImage,
   withCompositionLock,
 } from '../utils/imageSafety';
+import { CORE } from '../utils/corePalette';
+import CoreStars from '../components/CoreStars';
 
 export type ComposerTarget = 'hero' | 'grid_l';
 
@@ -481,7 +483,7 @@ const ArtworkComposerModal: FC<{
         toaster.toast({
           title: target === 'hero' ? t('PA_PERFECT_HERO_NOT_SAVED', 'Perfect Hero was not saved') : t('PA_PERFECT_BANNER_NOT_SAVED', 'Perfect Banner was not saved'),
           body: localizeError(error, 'PA_TRY_AGAIN'),
-          icon: <MenuIcon fill="#ff5d5d" />,
+          icon: <MenuIcon fill={CORE.crimson} />,
         });
       } finally {
         setSaving(false);
@@ -588,7 +590,7 @@ const ArtworkComposerModal: FC<{
         [GamepadButton.BUMPER_RIGHT]: t('PA_ENLARGE', 'Enlarge'),
       }}
     >
-      <div className="pa-editor-backdrop" />
+      <div className="pa-editor-backdrop"><CoreStars /></div>
 
       <div className="pa-editor-shell">
         <div className="pa-editor-head">

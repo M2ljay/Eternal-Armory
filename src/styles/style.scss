@@ -5,10 +5,13 @@ $easeOutCubic: cubic-bezier(0.33, 1, 0.68, 1);
 $topBarHeight: var(--basicui-header-height, 40px);
 $footerHeight: var(--gamepadui-current-footer-height, 40px);
 
-$accent: #f2b526;
-$panel: rgba(255, 255, 255, .045);
-$panelBorder: rgba(255, 255, 255, .09);
-$surface: #101214;
+@import 'core';
+
+// Core's surfaces (_core.scss): a black page with Core's starfield and no large gunmetal boxes (Vonn, 3.4.15): items sit
+// straight on the stars under small grey headings, and only the focused item takes the grey plate. Focus and hover
+// looks come from src/utils/armoryPageCss.ts (Core's focus standard), never from here.
+$panel: transparent;
+$surface: $core-black;
 
 @import 'mixins';
 @import 'modals/gameselect';
@@ -28,8 +31,12 @@ $surface: #101214;
   right: 0;
   bottom: 0;
   overflow: hidden;
+  isolation: isolate;
   background: $surface;
-  color: #fff;
+  color: $core-white;
+
+  // The starfield canvas (CoreStars) is the first child at z-index 0; everything else sits above it.
+  > :not(canvas) { position: relative; z-index: 1; }
 }
 
 .pa-page-state {
@@ -41,8 +48,8 @@ $surface: #101214;
   gap: 10px;
 
   img { width: 42px; height: 42px; }
-  strong { font-size: 22px; }
-  span { color: rgba(255, 255, 255, .62); font-size: 15px; }
+  strong { font-size: 22px; font-weight: 600; }
+  span { color: $core-hint; font-size: $core-text-medium; }
 }
 
 .pa-workspace {
@@ -62,9 +69,9 @@ $surface: #101214;
   flex-direction: column;
   gap: 2px;
 
-  .pa-ws-kicker { color: $accent; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
-  strong { max-width: 78vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 27px; line-height: 1.1; }
-  .pa-ws-status { color: rgba(255, 255, 255, .6); font-size: 13px; }
+  .pa-ws-kicker { @include core-heading; }
+  strong { max-width: 78vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 26px; font-weight: 600; line-height: 1.15; color: $core-white; }
+  .pa-ws-status { color: $core-hint; font-size: $core-text-medium; }
 }
 
 .pa-ws-tabs {
@@ -72,29 +79,27 @@ $surface: #101214;
   display: grid !important;
   grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
   gap: 6px;
-  padding: 6px;
+  padding: 0;
   margin-bottom: 10px;
-  border: 1px solid $panelBorder;
-  border-radius: 8px;
+  border: 0;
   background: $panel;
 
+  // Core's tab lettering: 12 px, 700, uppercase, 0.5 px; the open tab changes colour and gains the marker only.
   button {
     min-width: 0 !important;
     height: 44px !important;
+    padding: 0 12px 6px !important;
     display: flex !important;
     align-items: center;
     justify-content: center;
     gap: 7px;
-    border-radius: 6px !important;
-    background: transparent !important;
-    color: rgba(255, 255, 255, .68) !important;
+    font-size: $core-text-small !important;
+    font-weight: 700 !important;
+    letter-spacing: .5px;
+    text-transform: uppercase;
 
-    svg { width: 17px; height: 17px; flex: 0 0 auto; }
+    svg { width: 16px; height: 16px; flex: 0 0 auto; }
     span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-    &.active { background: $accent !important; color: #171717 !important; }
-    &:focus, &.gpfocus { box-shadow: inset 0 0 0 2px #fff !important; color: #fff !important; }
-    &.active:focus, &.active.gpfocus { color: #171717 !important; }
   }
 }
 
@@ -114,13 +119,10 @@ $surface: #101214;
     display: flex !important;
     align-items: center;
     gap: 8px;
-    border-radius: 8px !important;
+    font-size: $core-text-medium !important;
     white-space: nowrap;
 
     svg { width: 16px; height: 16px; flex: 0 0 auto; }
-
-    &.pa-toggle.active { background: $accent !important; color: #171717 !important; }
-    &:focus, &.gpfocus { box-shadow: inset 0 0 0 2px #fff !important; }
   }
 }
 
@@ -158,7 +160,8 @@ $surface: #101214;
   justify-content: center;
   gap: 10px;
   padding: 60px 0;
-  color: rgba(255, 255, 255, .66);
+  color: $core-hint;
+  font-size: $core-text-medium;
 
   img { width: 36px; height: 36px; }
 }
@@ -167,7 +170,8 @@ $surface: #101214;
   grid-column: 1 / -1;
   justify-self: center;
   padding: 40px 0;
-  color: rgba(255, 255, 255, .6);
+  color: $core-hint;
+  font-size: $core-text-medium;
 }
 
 .pa-grid {
@@ -200,13 +204,13 @@ $surface: #101214;
   z-index: $zIndexAboveRing + 8;
   display: flex;
   justify-content: flex-end;
-  color: #fff;
+  color: $core-white;
 }
 
 .pa-details-backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(8, 10, 13, .72);
+  background: rgba(0, 0, 0, .72);
   backdrop-filter: blur(16px);
   animation: pa-fade-in 160ms ease-out;
 }
@@ -221,9 +225,13 @@ $surface: #101214;
   gap: 12px;
   padding: calc(#{$topBarHeight} + 18px) 20px calc(#{$footerHeight} + 18px);
   box-sizing: border-box;
-  border-left: 1px solid $panelBorder;
-  background: rgba(18, 21, 25, .97);
-  box-shadow: -18px 0 48px rgba(0, 0, 0, .5);
+  border: 0;
+  background: $core-black;
+  box-shadow: none;
+  isolation: isolate;
+
+  // Core's starfield (CoreStars, the first child) under the panel's items.
+  > :not(canvas) { position: relative; z-index: 1; }
   animation: pa-slide-in 180ms $easeOutCubic;
 }
 
@@ -239,7 +247,7 @@ $surface: #101214;
   justify-content: space-between;
   gap: 8px;
 
-  strong { font-size: 19px; }
+  strong { font-size: 20px; font-weight: 600; }
 }
 
 
@@ -263,9 +271,9 @@ $surface: #101214;
 .pa-details-preview {
   flex: 0 0 auto;
   height: 30vh;
-  border-radius: 8px;
+  border-radius: $core-radius-tile;
   overflow: hidden;
-  background: rgba(0, 0, 0, .35);
+  background: $core-black;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -275,8 +283,9 @@ $surface: #101214;
 
   &.type-logo, &.type-icon {
     background:
-      linear-gradient(45deg, rgba(255,255,255,.06) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.06) 75%),
-      linear-gradient(45deg, rgba(255,255,255,.06) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.06) 75%);
+      linear-gradient(45deg, $core-raised 25%, transparent 25%, transparent 75%, $core-raised 75%),
+      linear-gradient(45deg, $core-raised 25%, transparent 25%, transparent 75%, $core-raised 75%);
+    background-color: $core-black;
     background-size: 18px 18px;
     background-position: 0 0, 9px 9px;
   }
@@ -287,10 +296,11 @@ $surface: #101214;
   display: flex;
   flex-direction: column;
   gap: 7px;
-  font-size: 14px;
+  font-size: $core-text-medium;
 
   > div { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; }
-  dt { flex: 0 0 auto; color: rgba(255, 255, 255, .55); }
+  dt { flex: 0 0 auto; color: $core-hint; }
+  dd { color: $core-platinum; }
   dd { margin: 0; min-width: 0; text-align: right; overflow-wrap: anywhere; }
 }
 
@@ -299,33 +309,22 @@ $surface: #101214;
   flex-direction: column;
   gap: 8px;
 
-  .pa-details-langs-label {
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: .03em;
-    text-transform: uppercase;
-    color: rgba(255, 255, 255, .55);
-  }
+  .pa-details-langs-label { @include core-heading; }
 }
 
 .pa-details-notes {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: 13px;
+  font-size: $core-text-medium;
   line-height: 1.45;
-  color: rgba(255, 255, 255, .74);
+  color: $core-platinum;
   overflow-wrap: anywhere;
 
   p { margin: 0; }
 }
 
-.pa-details-notes-label {
-  font-size: 11px;
-  letter-spacing: .03em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, .55);
-}
+.pa-details-notes-label { @include core-heading; }
 
 .pa-details-apply {
   flex: 0 0 auto;
@@ -335,11 +334,8 @@ $surface: #101214;
   align-items: center;
   justify-content: center;
   gap: 9px;
-  border-radius: 8px !important;
-  background: $accent !important;
-  color: #171717 !important;
-
-  &:focus, &.gpfocus { box-shadow: inset 0 0 0 2px #fff !important; }
+  font-size: $core-text-large !important;
+  font-weight: 600 !important;
 }
 
 @keyframes pa-fade-in {
@@ -388,23 +384,12 @@ $surface: #101214;
   grid-template-columns: minmax(0, clamp(300px, 30vw, 460px)) minmax(0, 1fr) auto;
   align-items: center;
   gap: 20px;
-  padding: 16px 18px;
-  border: 1px solid $panelBorder;
-  border-radius: 12px;
+  // A wide row: 22 px on the left keeps the art and text clear of the focus bar's gutter (the bar ends 9 px in).
+  padding: 16px 18px 16px 22px;
+  border: 0;
+  border-radius: $core-radius-panel;
   background: $panel;
   scroll-margin: 28px 0 calc(#{$footerHeight} + 40px);
-  transition: background-color 140ms ease, box-shadow 140ms ease;
-
-  &.is-focused,
-  &:hover {
-    background: rgba(255, 255, 255, .08);
-    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .55);
-  }
-
-  &.is-active {
-    background: rgba(242, 181, 38, .10);
-    box-shadow: inset 0 0 0 2px $accent;
-  }
 
   .pa-slot-art {
     height: 250px;
@@ -412,8 +397,8 @@ $surface: #101214;
     align-items: center;
     justify-content: center;
     padding: 10px;
-    border-radius: 9px;
-    background: rgba(0, 0, 0, .34);
+    border-radius: $core-radius-tile;
+    background: $core-black;
     box-sizing: border-box;
   }
 
@@ -428,8 +413,8 @@ $surface: #101214;
   }
 
   .pa-slot-missing {
-    color: rgba(255, 255, 255, .38);
-    font-size: 13px;
+    color: $core-hint;
+    font-size: $core-text-medium;
   }
 
   .pa-slot-copy {
@@ -438,20 +423,20 @@ $surface: #101214;
     flex-direction: column;
     gap: 3px;
 
-    strong { font-size: 20px; }
-    span { font-size: 13px; color: rgba(255, 255, 255, .55); }
-    .pa-slot-locked { color: rgba(255, 255, 255, .38); font-style: italic; }
+    strong { font-size: 20px; font-weight: 600; color: $core-white; }
+    span { font-size: $core-text-medium; color: $core-hint; }
+    .pa-slot-locked { color: $core-hint; font-style: italic; }
   }
 
   .pa-slot-cta {
     flex: 0 0 auto;
     padding: 0 4px;
-    color: rgba(255, 255, 255, .35);
-    font-size: 13px;
+    color: $core-hint;
+    font-size: $core-text-small;
     white-space: nowrap;
   }
 
-  &.is-focused .pa-slot-cta { color: rgba(255, 255, 255, .7); }
+  &.is-focused .pa-slot-cta { color: $core-platinum; }
 
   .pa-slot-actions {
     display: flex !important;
@@ -467,12 +452,10 @@ $surface: #101214;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      border-radius: 8px !important;
-      font-size: 15px;
+      font-size: $core-text-medium !important;
       white-space: nowrap;
 
       svg { width: 17px; height: 17px; flex: 0 0 auto; }
-      &:focus, &.gpfocus { box-shadow: inset 0 0 0 2px #fff !important; }
     }
   }
 }

@@ -13,6 +13,7 @@ import useSettings from '../../hooks/useSettings';
 import { artworkJobKey, isArtworkTargetBusy, useArtworkJobs } from '../../utils/artworkJobStore';
 import { isZazaMastroAsset } from '../../utils/zazamastroBatch';
 import { clearPerfectArtwork, markPerfectArtwork } from '../../utils/perfectArtwork';
+import { CORE } from '../../utils/corePalette';
 
 const AssetTab: FC<{ assetType: SGDBAssetType; onArtworkApplied?: () => void }> = ({ assetType, onArtworkApplied }) => {
   const { get } = useSettings();
@@ -75,7 +76,7 @@ const AssetTab: FC<{ assetType: SGDBAssetType; onArtworkApplied?: () => void }> 
       toaster.toast({
         title: t('MSG_ASSET_APPLY_ERROR', 'There was a problem applying this asset.'),
         body: localizeError(err),
-        icon: <MenuIcon fill="#f3171e" />,
+        icon: <MenuIcon fill={CORE.crimson} />,
       });
     }
   }, [appOverview, assetType, changeAssetFromUrl, onArtworkApplied]);

@@ -33,6 +33,7 @@ import { clearPerfectArtwork, isPerfectArtwork, markPerfectArtwork } from '../..
 
 import ManageTab from './ManageTab';
 import AssetTab from './AssetTab';
+import { CORE } from '../../utils/corePalette';
 
 const TAB_ICONS: Record<string, JSX.Element> = {
   grid_p: <MdCropPortrait />,
@@ -233,7 +234,7 @@ const AssetTabs: FC<{
         duration: 2200,
       });
     } catch (error: any) {
-      toaster.toast({ title: t('PA_REMOVE_FAILED', 'Removal failed'), body: localizeError(error, 'PA_TRY_AGAIN'), icon: <MenuIcon fill="#ff5d5d" /> });
+      toaster.toast({ title: t('PA_REMOVE_FAILED', 'Removal failed'), body: localizeError(error, 'PA_TRY_AGAIN'), icon: <MenuIcon fill={CORE.crimson} /> });
     }
   };
 
@@ -252,7 +253,7 @@ const AssetTabs: FC<{
           toaster.toast({
             title: t('MSG_ASSET_APPLY_ERROR', 'There was a problem applying this asset.'),
             body: localizeError(err),
-            icon: <MenuIcon fill="#f3171e" />,
+            icon: <MenuIcon fill={CORE.crimson} />,
           });
         }
       }}

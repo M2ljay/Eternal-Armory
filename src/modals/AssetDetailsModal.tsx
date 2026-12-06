@@ -4,6 +4,7 @@ import { HiArrowDownTray } from 'react-icons/hi2';
 
 import t from '../utils/i18n';
 import { SGDB_ASSET_TYPE_READABLE, SGDB_MIME_MAP, providerLabel, styleLabel } from '../constants';
+import CoreStars from '../components/CoreStars';
 
 /**
  * Full-height panel shown over the whole page.
@@ -76,6 +77,7 @@ const AssetDetailsModal: FC<{
       <div className="pa-details-backdrop" onClick={close} />
 
       <div className="pa-details-panel">
+        <CoreStars />
         <div className="pa-details-head">
           <strong>{t('PA_ART_DETAILS', "Artwork details")}</strong>
         </div>

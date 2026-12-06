@@ -6,6 +6,7 @@ import { providerLabel } from '../../constants';
 import FooterGlyph from '../FooterGlyph';
 import Chips from '../Chips';
 import Chip from '../Chips/Chip';
+import { CORE } from '../../utils/corePalette';
 
 import { LazyImage } from './LazyImage';
 
@@ -69,27 +70,27 @@ const Asset: FC<AssetProps> = ({
     >
       <Chips>
         {notes ? (
-          <Chip color="#8a8a8a">
+          <Chip color={CORE.gunmetalRaised} colorText={CORE.platinum}>
             <FooterGlyph button={11} type={0} size={0} style={{ width: '1em' }} /> {t('LABEL_NOTES', 'Notes')}
           </Chip>
         ) : null}
         {isAnimated ? (
-          <Chip color="#e2a256">
+          <Chip color={CORE.gunmetalRaised} colorText={CORE.platinum}>
             {t('LABEL_ANIMATED', 'Animated')}
           </Chip>
         ) : null}
         {nsfw ? (
-          <Chip color="#e5344c">
+          <Chip color={CORE.crimson} colorText={CORE.white}>
             {t('LABEL_NSFW', 'Adult Content')}
           </Chip>
         ) : null}
         {humor ? (
-          <Chip color="#eec314" colorText="#434343">
+          <Chip color={CORE.warning} colorText={CORE.onStatus}>
             {t('LABEL_HUMOR', 'Humor')}
           </Chip>
         ) : null}
         {epilepsy ? (
-          <Chip color="#735f9f">
+          <Chip color={CORE.crimson} colorText={CORE.white}>
             {t('LABEL_EPILEPSY', 'Epilepsy')}
           </Chip>
         ) : null}

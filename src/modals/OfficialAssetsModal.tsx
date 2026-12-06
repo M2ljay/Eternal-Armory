@@ -5,6 +5,7 @@ import { HiArrowDownTray } from 'react-icons/hi2';
 import SteamLang from '../utils/steam-api-language-map';
 import { SGDB_ASSET_TYPE_READABLE } from '../constants';
 import t from '../utils/i18n';
+import CoreStars from '../components/CoreStars';
 
 type FullAssetImages = {
   image?: { [language: string]: string };
@@ -197,6 +198,7 @@ const OfficialAssetsModal: FC<{
         both of them says so.
       */}
       <Focusable className="pa-details-panel" flow-children="vertical">
+        <CoreStars />
         <div className="pa-details-head">
           <strong>{t('PA_OFFICIAL_STEAM_ARTWORK', 'Official Steam artwork')}</strong>
         </div>

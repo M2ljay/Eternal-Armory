@@ -17,6 +17,7 @@ import {
   getDerivedCoverBackupInfo,
   restoreDerivedCover,
 } from '../../utils/derivedCover';
+import { CORE } from '../../utils/corePalette';
 
 const SLOTS: Array<{ assetType: SGDBAssetType; title: string; hint: string }> = [
   { assetType: 'grid_p', title: t('PA_COVER', 'Cover'), hint: t('PA_COVER_HINT', 'Portrait or square, used in the library') },
@@ -80,7 +81,7 @@ const AssetSlot: FC<{
         toaster.toast({
           title: 'Armory',
           body: localizeError(error),
-          icon: <MenuIcon fill="#ff5d5d" />,
+          icon: <MenuIcon fill={CORE.crimson} />,
         });
       }
     } finally {
@@ -111,7 +112,7 @@ const AssetSlot: FC<{
       toaster.toast({
         title: t('PA_RESTORE_DERIVED_COVER', 'Restore previous cover'),
         body: localizeError(error, 'PA_ERROR_DERIVED_COVER_RESTORE_FAILED'),
-        icon: <MenuIcon fill="#ff5d5d" />,
+        icon: <MenuIcon fill={CORE.crimson} />,
       });
     }
   });

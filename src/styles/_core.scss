@@ -1,0 +1,33 @@
+// Core's palette, corners and type scale for Armory's SCSS: the same values as src/utils/corePalette.ts
+// (tests/coreLook135.test.cjs keeps them equal). No Playhub colours (its amber, pink-red and mint green are gone).
+$core-black: #000000;
+$core-gunmetal: #1A1D21;
+$core-raised: #2A2F36;
+$core-platinum: #D6DCE4;
+$core-hint: #9AA4AE;
+$core-white: #FFFFFF;
+$core-text: #E6EAEE;
+$core-crimson: #E0314A;
+$core-crimson-text: #EA5A68;
+$core-ok: #6FA37F;
+$core-warning: #C98B4A;
+$core-on-status: #000000;
+
+$core-radius-panel: 8px;
+$core-radius-control: 9px;
+$core-radius-tile: 10px;
+$core-radius-small: 4px;
+
+$core-text-large: 16px;
+$core-text-medium: 13.6px;
+$core-text-small: 12px;
+
+// Core's section heading: small grey caps (12 px, 600, uppercase, 0.14 em, hint grey). Items sit straight on the
+// starfield under it; there are no large gunmetal boxes (Vonn, 3.4.15).
+@mixin core-heading {
+  font-size: $core-text-small;
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: $core-hint;
+}

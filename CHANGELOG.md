@@ -1,3 +1,26 @@
+1.3.5
+
+Armory now looks like Core everywhere, not only in Quick Access (Core's 3.4.15 list, 34).
+
+- Backgrounds: the artwork page, the Perfect Hero / Perfect Banner composer, the logo positioner, the
+  filters and the artwork details panel are black with Core's drifting starfield (the same stars as
+  Core's own pages; still while a game runs or with reduced motion).
+- No large gunmetal boxes: tabs, actions, artwork cards and every Quick Access item sit straight on the
+  background under small grey headings. Only the focused item gets Core's grey plate.
+- Focus follows Core: the Manage tab's artwork cards and Quick Access's list rows and cover sources show
+  the crimson bar at the left, in its own gutter clear of the text; tabs, buttons, choices, checks, move
+  arrows and other compact controls a short crimson line underneath, inside the box; search results and
+  the logo positioner's stage the same short line inside the art, with no ring or outline. The tab row
+  shows one marker: the open tab's, or the focused tab's while you move along it. A chosen option
+  (Portrait / Square, Logo / Background, a filter choice) shows the short crimson line instead of a
+  coloured fill. Download and apply and Apply filters stay crimson (white line on focus).
+- Quick Access: Last played game as cover, Centered Home hero, Instant library navigation and Disable
+  alphabetical index are Steam's own toggles instead of No / Yes buttons.
+- Colours: Playhub's amber, pink-red and mint green are gone (download progress, tags on artwork, the
+  logo guides, error notices); Core's crimson, gunmetal, platinum and muted green and amber replace them.
+  Corners and text sizes follow Core (16 / 13.6 / 12 px, headings in small caps).
+- Text: Centered Home hero and Perfect Hero mention Core's theme instead of Playhub's, in every language.
+
 1.3.4
 
 - Quick Access: the "Armory" card at the top is gone; the panel's title already says Armory, so the page

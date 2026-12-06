@@ -7,6 +7,8 @@ import { useSGDB } from '../../hooks/useSGDB';
 import useSettings from '../../hooks/useSettings';
 import { DEFAULT_TABS } from '../../constants';
 import style from '../../styles/style.scss';
+import { ARMORY_PAGE_CSS } from '../../utils/armoryPageCss';
+import CoreStars from '../CoreStars';
 
 import AssetTabs from './AssetTabs';
 
@@ -51,9 +53,10 @@ const SGDBPage: VFC = () => {
   return (
     <>
       <style>
-        {style}
+        {style + ARMORY_PAGE_CSS}
       </style>
       <div id="sgdb-wrap">
+        <CoreStars />
         {appOverview && currentTab ? (
           <AssetSearchContext>
             <AssetTabs currentTab={currentTab} onShowTab={onShowTab} />

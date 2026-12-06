@@ -1,6 +1,6 @@
 import t, { localizeError } from '../../utils/i18n';
 import {
-  ConfirmModal, DialogButton, Field, Focusable, PanelSection, PanelSectionRow, showModal,
+  ConfirmModal, DialogButton, Field, Focusable, PanelSection, PanelSectionRow, showModal, ToggleField,
 } from '@decky/ui';
 import { call, toaster } from '@decky/api';
 import {
@@ -12,7 +12,7 @@ import {
 } from 'react-icons/fa';
 
 import MenuIcon from '../Icons/MenuIcon';
-import { CORE_FOCUS, focusCssText } from '../../utils/coreFocus';
+import { focusCssText, focusShortLayers } from '../../utils/coreFocus';
 import useSettings from '../../hooks/useSettings';
 import { readApiKey } from '../../hooks/useSGDB';
 import {
@@ -25,6 +25,7 @@ import { HomeRecentFormat, LibraryCoverFormat, refreshLayoutPatches } from '../.
 import { setInstantLibraryScroll } from '../../patches/instantLibraryScroll';
 import { setDisableLibraryLetterHold } from '../../patches/disableLibraryLetterHold';
 import { HOME_RECENT_COVER_SETTING_KEY, setHomeRecentCover } from '../../patches/homeRecentCover';
+import { CORE } from '../../utils/corePalette';
 
 type BulkAction = {
   kind: ZazaBatchKind;
@@ -88,7 +89,7 @@ const COVER_CARDS: Array<{
   {
     shape: 'hero',
     title: t('PA_BATCH_PERFECT_HERO', 'Perfect Hero'),
-    subtitle: t('PA_PERFECT_HERO_QAM_DESC', 'A Perfect Hero merges background and logo into one image so the logo stays visible from Home when using the Playhub CSS Loader profile. ZazaMastro heroes are already prepared; Armory creates the composition automatically for other games.'),
+    subtitle: t('PA_PERFECT_HERO_QAM_DESC', 'A Perfect Hero merges background and logo into one image so the logo stays visible from Home when using the Core CSS Loader theme. ZazaMastro heroes are already prepared; Armory creates the composition automatically for other games.'),
     replaceKind: 'perfectHeroReplace',
     missingKind: 'perfectHeroMissing',
     missingLabel: t('PA_APPLY_MISSING', "Apply missing"),
@@ -125,93 +126,103 @@ const Progress: VFC<{ value: ZazaBatchProgress }> = ({ value }) => {
           {' · '}{t('PA_PROGRESS_SUMMARY', '{changed} applied · {skipped} skipped{failed}').replace('{changed}', String(value.changed)).replace('{skipped}', String(value.skipped)).replace('{failed}', value.failed ? ` · ${value.failed} ${t('PA_ERRORS', 'errors')}` : '')}
           {Boolean(value.removed) && <> · {t('PA_PERFECT_HERO_REMOVED_COUNT', '{count} Perfect Heroes removed').replace('{count}', String(value.removed))}</>}
         </span>
-        {value.lastError && <span style={{ color: '#EA5A68' }}>{value.lastError}</span>}
+        {value.lastError && <span style={{ color: CORE.crimsonText }}>{value.lastError}</span>}
       </div>
     </div>
   );
 };
 
-// Core's look inside Quick Access (Core by Eternal): gunmetal cards (10 px corners), raised buttons (9 px),
-// platinum text, one crimson accent, and Core's one focus standard (coreFocus.ts): list rows take the grey fill
-// with the crimson bar at the left, buttons and fields the grey fill with the crimson line underneath, a crimson
-// button keeps its crimson and takes a white line. The panel title already names the plugin, so the page opens
-// on its first section (Core's 3.4.11 tour 50: the Armory header card repeated it).
+// Core's look inside Quick Access (Core by Eternal). No large gunmetal boxes (Vonn, 3.4.15): every item sits straight on
+// the panel's background under a small grey section heading, nothing has a plate at rest, and only the focused item
+// takes the grey #4B545D plate with its crimson marker (coreFocus.ts): wide, text-led rows (Other artwork, Clean
+// unused, the cover sources) the crimson bar in its own gutter at the left (text starts 16 px in, the bar ends 9 px
+// in); everything compact (buttons, the two-way choices, the move arrows) a short crimson line underneath, inside the
+// box; the key field the line underneath. A chosen option (Portrait / Square) reads like Core's open tab: white label
+// and the short crimson line, no plate. Restore Steam artwork: crimson words at rest, crimson plate with a white line
+// on focus. Yes/No settings are Steam's own toggles (ToggleField), which Core styles. Core's type scale: 16 / 13.6 /
+// 12 px. The panel title already names the plugin, so the page opens on its first section (Core's 3.4.11 tour 50).
 // The two id-weight no-ops let these rules win over Core's generic Quick Access button rule.
 const QAM = '.pa-qam:not(#pa-core-a):not(#pa-core-b)';
 const FOCUSED = ':is(:focus,.gpfocus,:focus-within)';
-const C = { gunmetal: '#1A1D21', raised: '#2A2F36', platinum: '#D6DCE4', hint: '#9AA4AE', white: '#FFFFFF', crimson: CORE_FOCUS.bar, crimsonText: '#EA5A68', green: '#6FA37F' };
+const C = { platinum: CORE.platinum, hint: CORE.hint, white: CORE.white, raised: CORE.gunmetalRaised, crimson: CORE.crimson, crimsonText: CORE.crimsonText, green: CORE.ok };
 const ROW = focusCssText('row', { important: true });
+const SHORT = focusCssText('short', { important: true });
 const UNDER = focusCssText('under', { important: true });
-const PRIMARY = focusCssText('under', { fill: C.crimson, bar: C.white, important: true });
-const BUTTON = `background:${C.raised}!important;background-image:none!important;color:${C.platinum}!important;border:0!important;border-radius:9px!important;box-shadow:none!important`;
+const PRIMARY = focusCssText('short', { fill: C.crimson, bar: C.white, important: true });
+const CHOSEN = Object.entries({ 'background-color': 'transparent', ...focusShortLayers(C.crimson), color: C.white })
+  .map(([key, value]) => `${key}:${value}!important`).join(';');
+const BUTTON = `background:transparent!important;background-image:none!important;color:${C.platinum}!important;border:0!important;border-radius:9px!important;box-shadow:none!important`;
 
 export const ARMORY_QAM_CSS = [
   '.pa-qam,.pa-qam *{box-sizing:border-box}',
-  '.pa-qam{width:100%;max-width:100%;min-width:0;display:flex;flex-direction:column;gap:14px;padding:0 2px 18px;overflow:hidden}',
-  `.pa-heading{margin:4px 2px -5px;color:${C.hint};font-size:13px;font-weight:700}`,
-  `.pa-help{display:block;margin-top:4px;color:${C.hint};font-size:13px;line-height:1.35}`,
-  // List rows (Other artwork, Clean unused): the row form.
-  '.pa-list{min-width:0;display:flex;flex-direction:column;gap:7px}',
-  `${QAM} .pa-card{width:100%!important;min-width:0!important;min-height:66px!important;height:auto!important;padding:11px 13px 11px 16px!important;${BUTTON}}`,
+  '.pa-qam{width:100%;max-width:100%;min-width:0;display:flex;flex-direction:column;gap:12px;padding:0 2px 18px;overflow:hidden}',
+  `.pa-heading{margin:10px 2px -4px;color:${C.hint};font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase}`,
+  `.pa-help{display:block;margin-top:4px;color:${C.hint};font-size:13.6px;line-height:1.35}`,
+  // List rows (Other artwork, Clean unused): the row form on focus.
+  '.pa-list{min-width:0;display:flex;flex-direction:column;gap:4px}',
+  `${QAM} .pa-card{width:100%!important;min-width:0!important;min-height:62px!important;height:auto!important;padding:10px 12px 10px 16px!important;${BUTTON}}`,
   `${QAM} .pa-card${FOCUSED}{${ROW}}`,
-  `.pa-card strong{display:block;font-size:15px;line-height:1.2;color:${C.white}}`,
-  `.pa-card span{display:block;margin-top:4px;color:${C.hint};font-size:13px;line-height:1.35}`,
+  `.pa-card strong{display:block;font-size:16px;font-weight:500;line-height:1.2;color:${C.white}}`,
+  `.pa-card span{display:block;margin-top:4px;color:${C.hint};font-size:13.6px;line-height:1.35}`,
   `${QAM} .pa-card${FOCUSED} span{color:${C.platinum}!important}`,
   '.pa-card-content{width:100%;min-width:0;display:grid;grid-template-columns:24px minmax(0,1fr);align-items:center;gap:10px;text-align:left}',
   '.pa-card-content>svg{width:19px;height:19px;justify-self:center}',
   '.pa-card-content strong,.pa-card-content span{overflow-wrap:anywhere}',
-  // The key: a gunmetal card with the field (line form on focus) and two buttons whose icon sits on the words' line.
-  `.pa-key{width:100%;min-width:0;max-width:100%;padding:12px;border:0;background:${C.gunmetal};border-radius:10px;overflow:hidden}`,
-  `.pa-secret-focus{display:block;width:100%;min-width:0;max-width:100%;height:44px;border:0;border-radius:9px;outline:0;background:${C.raised};box-shadow:inset 0 -1px 0 ${C.hint};overflow:hidden}`,
+  // The key: the field (a hint-grey rule along its bottom at rest, the line underneath on focus) and two buttons whose
+  // icon sits on the words' line.
+  '.pa-key{width:100%;min-width:0;max-width:100%;padding:0;border:0;background:transparent;overflow:hidden}',
+  `.pa-secret-focus{display:block;width:100%;min-width:0;max-width:100%;height:44px;border:0;border-radius:9px;outline:0;background:transparent;box-shadow:inset 0 -1px 0 ${C.hint};overflow:hidden}`,
   `${QAM} .pa-secret-focus${FOCUSED}{${UNDER}}`,
-  `.pa-secret-input{display:block;width:100%;min-width:0;max-width:100%;height:42px;padding:0 12px;border:0;border-radius:9px;outline:0;background:transparent;color:${C.white};caret-color:${C.crimson};font:inherit;letter-spacing:.08em;-webkit-text-security:disc}`,
-  '.pa-key-actions{width:100%;min-width:0;display:grid;grid-template-columns:1fr;gap:7px;margin-top:8px}',
+  `.pa-secret-input{display:block;width:100%;min-width:0;max-width:100%;height:42px;padding:0 12px;border:0;border-radius:9px;outline:0;background:transparent;color:${C.white};caret-color:${C.crimson};font:inherit;font-size:16px;letter-spacing:.08em;-webkit-text-security:disc}`,
+  '.pa-key-actions{width:100%;min-width:0;display:grid;grid-template-columns:1fr;gap:4px;margin-top:8px}',
   `${QAM} .pa-key-actions button{width:100%!important;min-width:0!important;min-height:44px!important;${BUTTON}}`,
-  `${QAM} .pa-key-actions button${FOCUSED}{${UNDER}}`,
+  `${QAM} .pa-key-actions button${FOCUSED}{${SHORT}}`,
   '.pa-button-label{display:inline-flex;align-items:center;justify-content:center;gap:8px;line-height:1.2}',
   '.pa-button-label>svg{flex:none;display:block;width:1em;height:1em;margin:0;position:relative;top:-.06em}',
-  // Batch progress: a crimson fill on a raised track.
-  `.pa-progress{min-width:0;display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:10px;background:${C.gunmetal}}`,
+  // Batch progress: a crimson fill on a raised track, straight on the background.
+  '.pa-progress{min-width:0;display:flex;flex-direction:column;gap:8px;padding:4px 2px}',
   `.pa-progress-track{height:6px;overflow:hidden;border-radius:3px;background:${C.raised}}`,
   `.pa-progress-track>div{height:100%;background:${C.crimson};transition:width .18s ease}`,
   `.pa-progress-copy{display:flex;flex-direction:column;gap:2px;font-size:12px;color:${C.hint}}`,
-  `.pa-progress-copy strong{color:${C.white};font-size:13px}`,
-  // Choices: two buttons in a row (the line form on focus); the chosen one is crimson (white line on focus).
-  `.pa-choice{width:100%;min-width:0;padding:11px;border:0;border-radius:10px;background:${C.gunmetal}}`,
-  `.pa-choice-label{display:flex;align-items:center;gap:8px;margin-bottom:8px;color:${C.white};font-size:14px}`,
+  `.pa-progress-copy strong{color:${C.white};font-size:13.6px}`,
+  // Two-way choice (Cover shape): two compact buttons; the chosen one has the short crimson line, the focused one the
+  // grey plate and the line.
+  '.pa-choice{width:100%;min-width:0;padding:0;border:0;background:transparent}',
+  `.pa-choice-label{display:flex;align-items:center;gap:8px;margin:0 2px 6px;color:${C.white};font-size:16px}`,
   `.pa-choice-label svg{color:${C.platinum};flex:none}`,
-  '.pa-choice-buttons{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}',
-  `${QAM} .pa-choice-buttons button,${QAM} .pa-choice-toggle{min-width:0!important;height:42px!important;${BUTTON}}`,
-  `${QAM} .pa-choice-toggle{width:100%!important;height:44px!important}`,
-  `${QAM} .pa-choice-buttons button${FOCUSED},${QAM} .pa-choice-toggle${FOCUSED}{${UNDER}}`,
-  `${QAM} .pa-choice-buttons button.active,${QAM} .pa-choice-toggle.active{background:${C.crimson}!important;color:${C.white}!important}`,
-  `${QAM} .pa-choice-buttons button.active${FOCUSED},${QAM} .pa-choice-toggle.active${FOCUSED}{${PRIMARY}}`,
-  `.pa-glow{width:100%;min-width:0;padding:12px 12px 12px 16px;border:0;background:${C.gunmetal};border-radius:10px;display:grid;grid-template-columns:minmax(0,1fr) 42px;align-items:center;gap:10px}`,
+  '.pa-choice-buttons{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}',
+  `${QAM} .pa-choice-buttons button{min-width:0!important;height:42px!important;${BUTTON}}`,
+  `${QAM} .pa-choice-buttons button.active{${CHOSEN}}`,
+  `${QAM} .pa-choice-buttons button${FOCUSED}{${SHORT}}`,
+  // Steam's own toggles (Core styles them); Armory only lays their rows out.
+  '.pa-toggles{min-width:0;display:flex;flex-direction:column}',
+  `.pa-glow{width:100%;min-width:0;padding:10px 12px 10px 16px;border:0;background:transparent;border-radius:9px;display:grid;grid-template-columns:minmax(0,1fr) 42px;align-items:center;gap:10px}`,
   `${QAM} .pa-glow${FOCUSED}{${ROW}}`,
-  `.pa-glow-label{grid-column:1/-1;font-size:14px;color:${C.white}}`,
+  `.pa-glow-label{grid-column:1/-1;font-size:16px;color:${C.white}}`,
   `.pa-glow input[type=range]{width:100%!important;min-width:0!important;margin:0!important;display:block;accent-color:${C.crimson}}`,
-  `.pa-glow strong{justify-self:end;font-size:13px;color:${C.platinum};font-variant-numeric:tabular-nums}`,
-  // Cover source cards: rows (the row form), each with two move buttons (the line form).
-  `.pa-panel{width:100%;min-width:0;padding:12px;border:0;border-radius:10px;background:${C.gunmetal};display:flex;flex-direction:column;gap:10px}`,
-  `.pa-panel-head strong{display:block;font-size:15px;color:${C.white}}`,
-  `.pa-panel-head span{display:block;margin-top:3px;font-size:13px;line-height:1.35;color:${C.hint}}`,
-  '.pa-sources{display:flex;flex-direction:column;gap:5px}',
-  '.pa-source-row{display:grid!important;grid-template-columns:minmax(0,1fr) 38px 38px;gap:5px}',
+  `.pa-glow strong{justify-self:end;font-size:13.6px;color:${C.platinum};font-variant-numeric:tabular-nums}`,
+  // Cover sources: a small heading and its rows, straight on the background; each row (the row form) with two move
+  // arrows (the short line).
+  '.pa-panel{width:100%;min-width:0;padding:0;border:0;background:transparent;display:flex;flex-direction:column;gap:8px}',
+  `.pa-panel-head strong{display:block;font-size:16px;font-weight:500;color:${C.white}}`,
+  `.pa-panel-head span{display:block;margin-top:3px;font-size:13.6px;line-height:1.35;color:${C.hint}}`,
+  '.pa-sources{display:flex;flex-direction:column;gap:2px}',
+  '.pa-source-row{display:grid!important;grid-template-columns:minmax(0,1fr) 38px 38px;gap:4px}',
   `${QAM} .pa-source-name{min-width:0!important;min-height:40px!important;height:auto!important;padding:0 10px 0 16px!important;display:grid!important;grid-template-columns:16px minmax(0,1fr) 10px;align-items:center;gap:8px;text-align:left!important;${BUTTON}}`,
   `${QAM} .pa-source-name${FOCUSED}{${ROW}}`,
   '.pa-source-name.off .pa-source-label,.pa-source-name.off .pa-source-index{opacity:.5}',
   `.pa-source-index{font-size:12px;color:${C.hint};font-variant-numeric:tabular-nums}`,
-  `.pa-source-label{font-size:14px;line-height:1.25;color:${C.white};white-space:normal;overflow-wrap:anywhere;padding:4px 0}`,
-  `.pa-source-dot{justify-self:end;width:9px;height:9px;border-radius:50%;box-sizing:border-box;border:1.5px solid rgba(214,220,228,.45);background:transparent}`,
+  `.pa-source-label{font-size:13.6px;line-height:1.25;color:${C.white};white-space:normal;overflow-wrap:anywhere;padding:4px 0}`,
+  `.pa-source-dot{justify-self:end;width:9px;height:9px;border-radius:50%;box-sizing:border-box;border:1.5px solid ${C.hint};background:transparent}`,
   `.pa-source-dot.on{border-color:${C.green};background:${C.green}}`,
   `${QAM} .pa-source-move{min-width:0!important;width:38px!important;height:40px!important;padding:0!important;display:flex!important;align-items:center;justify-content:center;${BUTTON}}`,
-  `${QAM} .pa-source-move${FOCUSED}{${UNDER}}`,
+  `${QAM} .pa-source-move${FOCUSED}{${SHORT}}`,
   `${QAM} .pa-source-move:disabled{opacity:.45!important}`,
-  '.pa-panel-actions{display:flex;flex-direction:column;gap:6px}',
+  '.pa-panel-actions{display:flex;flex-direction:column;gap:4px}',
   `${QAM} .pa-panel-actions button{width:100%!important;min-width:0!important;height:42px!important;${BUTTON}}`,
-  `${QAM} .pa-panel-actions button${FOCUSED}{${UNDER}}`,
-  // Restore Steam artwork: a crimson outline at rest, Core's primary danger on focus (crimson fill, white line).
-  `${QAM} .pa-danger{width:100%!important;min-width:0!important;min-height:46px!important;border-radius:9px!important;display:flex!important;align-items:center;justify-content:center;gap:9px;background:${C.raised}!important;background-image:none!important;border:0!important;box-shadow:inset 0 0 0 1px ${C.crimson}!important;color:${C.crimsonText}!important;font-weight:600}`,
+  `${QAM} .pa-panel-actions button${FOCUSED}{${SHORT}}`,
+  // Restore Steam artwork: crimson words at rest, Core's primary danger on focus (crimson plate, white short line).
+  `${QAM} .pa-danger{width:100%!important;min-width:0!important;min-height:46px!important;border-radius:9px!important;display:flex!important;align-items:center;justify-content:center;gap:9px;background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;color:${C.crimsonText}!important;font-weight:600}`,
   `${QAM} .pa-danger${FOCUSED}{${PRIMARY}}`,
 ].join('');
 
@@ -322,7 +333,7 @@ const QuickAccessSettings: VFC = () => {
       setSavedApiKey(normalized);
       toaster.toast({ title: 'Armory', body: normalized ? t('PA_KEY_SAVED', "Key saved.") : t('PA_KEY_REMOVED', "Key removed."), icon: <MenuIcon /> });
     } catch (error: any) {
-      toaster.toast({ title: t('PA_KEY_NOT_SAVED', "API key not saved"), body: localizeError(error, 'PA_TRY_RESTART'), icon: <MenuIcon fill="#ff5d5d" /> });
+      toaster.toast({ title: t('PA_KEY_NOT_SAVED', "API key not saved"), body: localizeError(error, 'PA_TRY_RESTART'), icon: <MenuIcon fill={CORE.crimson} /> });
     } finally {
       setSavingApiKey(false);
     }
@@ -346,7 +357,7 @@ const QuickAccessSettings: VFC = () => {
         duration: 5000,
       });
     } catch (error: any) {
-      toaster.toast({ title: label, body: localizeError(error, 'PA_FAILED'), icon: <MenuIcon fill="#ff5d5d" />, duration: 6000 });
+      toaster.toast({ title: label, body: localizeError(error, 'PA_FAILED'), icon: <MenuIcon fill={CORE.crimson} />, duration: 6000 });
     }
   }, [apiKey, batchProgress?.running]);
 
@@ -405,7 +416,7 @@ const QuickAccessSettings: VFC = () => {
         body: summary + ((!result.inventoryComplete || result.errors) ? ' ' + t('PA_CLEAN_UNUSED_PARTIAL', 'Unavailable libraries and files were kept. Please retry when Steam libraries are accessible.') : ''),
         icon: <MenuIcon />, duration: 6000 });
     } catch (error) {
-      toaster.toast({ title: t('PA_CLEAN_UNUSED', 'Clean unused artwork'), body: localizeError(error, 'PA_FAILED'), icon: <MenuIcon fill="#ff5d5d" /> });
+      toaster.toast({ title: t('PA_CLEAN_UNUSED', 'Clean unused artwork'), body: localizeError(error, 'PA_FAILED'), icon: <MenuIcon fill={CORE.crimson} /> });
     } finally { setCleaningArtwork(false); }
   };
 
@@ -544,36 +555,35 @@ const QuickAccessSettings: VFC = () => {
               <DialogButton className={libraryCoverFormat === 'square' ? 'active' : ''} onClick={() => void saveLayout('library_cover_format', 'square', setLibraryCoverFormat)}>{t('PA_SQUARE', "Square")}</DialogButton>
             </Focusable>
           </div>
-          <div className="pa-choice">
-            <span className="pa-choice-label"><FaImage /> {t('PA_HOME_RECENT_COVER', 'Last played game as cover')}</span>
-            <Focusable className="pa-choice-buttons" flow-children="horizontal">
-              <DialogButton className={homeRecentCover ? '' : 'active'} onClick={() => void saveHomeRecentCover(false)}>{t('PA_NO', "No")}</DialogButton>
-              <DialogButton className={homeRecentCover ? 'active' : ''} onClick={() => void saveHomeRecentCover(true)}>{t('PA_YES', "Yes")}</DialogButton>
-            </Focusable>
-          </div>
-          <div className="pa-choice">
-            <span className="pa-choice-label"><FaHome /> {t('PA_CENTER_HOME_HERO', 'Centered Home hero')}</span>
-            <span className="pa-help">{t('PA_CENTER_HOME_HERO_DESC', 'Useful with the Playhub theme, which aligns the hero to the top.')}</span>
-            <Focusable className="pa-choice-buttons" flow-children="horizontal">
-              <DialogButton className={centerHomeHero ? '' : 'active'} onClick={() => void saveLayout('home_hero_center', false, setCenterHomeHero)}>{t('PA_NO', "No")}</DialogButton>
-              <DialogButton className={centerHomeHero ? 'active' : ''} onClick={() => void saveLayout('home_hero_center', true, setCenterHomeHero)}>{t('PA_YES', "Yes")}</DialogButton>
-            </Focusable>
-          </div>
-          <div className="pa-choice">
-            <span className="pa-choice-label"><FaArrowsAltV /> {t('PA_INSTANT_LIBRARY_SCROLL', 'Instant library navigation')}</span>
-            <span className="pa-help">{t('PA_INSTANT_LIBRARY_SCROLL_DESC', 'Moves directly to the focused game instead of smoothly scrolling between library rows.')}</span>
-            <Focusable className="pa-choice-buttons" flow-children="horizontal">
-              <DialogButton className={instantLibraryScroll ? '' : 'active'} onClick={() => void saveInstantScroll(false)}>{t('PA_NO', "No")}</DialogButton>
-              <DialogButton className={instantLibraryScroll ? 'active' : ''} onClick={() => void saveInstantScroll(true)}>{t('PA_YES', "Yes")}</DialogButton>
-            </Focusable>
-          </div>
-          <div className="pa-choice">
-            <span className="pa-choice-label"><FaFont /> {t('PA_DISABLE_LIBRARY_LETTER_HOLD', 'Disable alphabetical index')}</span>
-            <span className="pa-help">{t('PA_DISABLE_LIBRARY_LETTER_HOLD_DESC', 'Prevents the alphabetical index from opening when you hold Up or Down in the Steam library.')}</span>
-            <Focusable className="pa-choice-buttons" flow-children="horizontal">
-              <DialogButton className={disableLibraryLetterHold ? '' : 'active'} onClick={() => void saveDisableLetterHold(false)}>{t('PA_NO', "No")}</DialogButton>
-              <DialogButton className={disableLibraryLetterHold ? 'active' : ''} onClick={() => void saveDisableLetterHold(true)}>{t('PA_YES', "Yes")}</DialogButton>
-            </Focusable>
+          <div className="pa-toggles">
+            <ToggleField
+              icon={<FaImage />}
+              label={t('PA_HOME_RECENT_COVER', 'Last played game as cover')}
+              checked={homeRecentCover}
+              onChange={(value: boolean) => void saveHomeRecentCover(value)}
+            />
+            <ToggleField
+              icon={<FaHome />}
+              label={t('PA_CENTER_HOME_HERO', 'Centered Home hero')}
+              description={t('PA_CENTER_HOME_HERO_DESC', 'Useful with the Core theme, which aligns the hero to the top.')}
+              checked={centerHomeHero}
+              onChange={(value: boolean) => void saveLayout('home_hero_center', value, setCenterHomeHero)}
+            />
+            <ToggleField
+              icon={<FaArrowsAltV />}
+              label={t('PA_INSTANT_LIBRARY_SCROLL', 'Instant library navigation')}
+              description={t('PA_INSTANT_LIBRARY_SCROLL_DESC', 'Moves directly to the focused game instead of smoothly scrolling between library rows.')}
+              checked={instantLibraryScroll}
+              onChange={(value: boolean) => void saveInstantScroll(value)}
+            />
+            <ToggleField
+              icon={<FaFont />}
+              label={t('PA_DISABLE_LIBRARY_LETTER_HOLD', 'Disable alphabetical index')}
+              description={t('PA_DISABLE_LIBRARY_LETTER_HOLD_DESC', 'Prevents the alphabetical index from opening when you hold Up or Down in the Steam library.')}
+              checked={disableLibraryLetterHold}
+              onChange={(value: boolean) => void saveDisableLetterHold(value)}
+              bottomSeparator="none"
+            />
           </div>
           <div className="pa-heading">{t('PA_RESET', "Reset")}</div>
           <DialogButton className="pa-card" disabled={cleaningArtwork || batchProgress?.running} onClick={() => void cleanUnusedArtwork()}>

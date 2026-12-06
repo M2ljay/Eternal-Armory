@@ -25,6 +25,7 @@ import {
   qualityLevelsForProvider,
 } from '../constants';
 import compareFilterWithDefaults from '../utils/compareFilterWithDefaults';
+import CoreStars from '../components/CoreStars';
 
 import GameSelectionModal from './GameSelectionModal';
 
@@ -308,7 +309,7 @@ const FiltersModal: FC<{
       onCancelActionDescription={t('PA_APPLY_CLOSE', "Apply and close")}
     >
       {/* Clicking anywhere outside the panel applies and closes, like every other panel. */}
-      <div className="pa-editor-backdrop" onClick={handleClose} />
+      <div className="pa-editor-backdrop" onClick={handleClose}><CoreStars /></div>
 
       <div className="pa-filters-shell">
         <div className="pa-editor-head">
