@@ -1,7 +1,7 @@
 import {
   DialogButton, Focusable, GamepadButton, GamepadEvent, TabsProps, showModal,
 } from '@decky/ui';
-import { call, toaster } from '@decky/api';
+import { call } from '@decky/api';
 import {
   memo, useCallback, useEffect, useMemo, useRef, useState, FC,
 } from 'react';
@@ -26,7 +26,7 @@ import useSettings from '../../hooks/useSettings';
 import LogoPositionerModal from '../../modals/LogoPositionerModal';
 import ArtworkComposerModal from '../../modals/ArtworkComposerModal';
 import OfficialAssetsModal from '../../modals/OfficialAssetsModal';
-import MenuIcon from '../Icons/MenuIcon';
+import notify from '../../utils/notify';
 import t, { localizeError } from '../../utils/i18n';
 import { hideLogo, isLogoHidden, showLogo } from '../../utils/logoControl';
 import { clearPerfectArtwork, isPerfectArtwork, markPerfectArtwork } from '../../utils/perfectArtwork';
@@ -224,16 +224,15 @@ const AssetTabs: FC<{
       await clearPerfectArtwork(appOverview.appid, composerTarget);
       await refreshPerfect();
       setLogoHidden(await isLogoHidden(appOverview.appid));
-      toaster.toast({
+      notify({
         title: appOverview.display_name,
         body: composerTarget === 'hero'
           ? t('PA_PERFECT_HERO_REMOVED', 'Perfect Hero removed; the Steam hero and separate logo have been restored.')
           : t('PA_PERFECT_BANNER_REMOVED', 'Perfect Banner removed; Steam banner restored.'),
-        icon: <MenuIcon />,
-        duration: 2200,
+        durationMs: 2200,
       });
     } catch (error: any) {
-      toaster.toast({ title: t('PA_REMOVE_FAILED', 'Removal failed'), body: localizeError(error, 'PA_TRY_AGAIN'), icon: <MenuIcon fill="#ff5d5d" /> });
+      notify({ title: t('PA_REMOVE_FAILED', 'Removal failed'), body: localizeError(error, 'PA_TRY_AGAIN'), attention: true });
     }
   };
 
@@ -242,17 +241,16 @@ const AssetTabs: FC<{
       onAssetChange={async (url) => {
         try {
           await changeAssetFromUrl(url, assetType);
-          toaster.toast({
+          notify({
             title: appOverview?.display_name,
             body: t('MSG_ASSET_APPLY_SUCCESS', '{assetType} has been successfully applied!').replace('{assetType}', SGDB_ASSET_TYPE_READABLE[assetType]),
-            icon: <MenuIcon />,
-            duration: 1500,
+            durationMs: 1500,
           });
         } catch (err: any) {
-          toaster.toast({
+          notify({
             title: t('MSG_ASSET_APPLY_ERROR', 'There was a problem applying this asset.'),
             body: localizeError(err),
-            icon: <MenuIcon fill="#f3171e" />,
+            attention: true,
           });
         }
       }}

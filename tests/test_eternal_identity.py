@@ -1,6 +1,9 @@
-"""Armory's identity: shown name, install folder, repository, credits."""
+"""Armory's identity: shown name, install folder, repository, credits, release contract."""
+import hashlib
+import importlib.util
 import json
 import re
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -49,6 +52,29 @@ class EternalIdentityTests(unittest.TestCase):
         readme = text('README.md')
         self.assertTrue(re.search(r'Playhub Artworks.*LoZazaMastro', readme, re.S))
         self.assertIn('GPL-3.0', readme)
+
+
+    def test_release_workflow_matches_the_packager(self):
+        # The Eternal release workflow's Package step; Core installs Eternal-Armory-X.Y.Z.zip + .sha256
+        # with a single eternal-armory folder (Core docs/eternal/PLUGIN-UPDATES.md).
+        workflow = text('.github/workflows/eternal-release.yml')
+        self.assertIn('python tools/package-release.py --output-dir release --notes release/RELEASE_NOTES.md', workflow)
+        self.assertIn('release/Eternal-Armory-$VERSION.zip.sha256', workflow)
+        spec = importlib.util.spec_from_file_location('package_release', ROOT / 'tools' / 'package-release.py')
+        packager = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(packager)
+        self.assertEqual(packager.TOP_FOLDER, 'eternal-armory')
+        version = json.loads(text('package.json'))['version']
+        notes = packager.release_notes(version)
+        self.assertTrue(notes.strip())
+        self.assertNotRegex(notes, r'(?m)^\d+\.\d+\.\d+\s*$', 'only this version\'s entry')
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder) / f'Eternal-Armory-{version}.zip'
+            target.write_bytes(b'zip')
+            checksum = packager.write_checksum(target)
+            self.assertEqual(checksum.name, f'Eternal-Armory-{version}.zip.sha256')
+            self.assertEqual(checksum.read_text(encoding='utf-8'),
+                             f'{hashlib.sha256(b"zip").hexdigest()}  {target.name}\n')
 
 
 if __name__ == '__main__':

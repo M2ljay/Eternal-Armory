@@ -20,6 +20,9 @@ Changes made in the fork, starting in December 2026:
 - renamed to Armory (shown name), with the install folder `eternal-armory`, the installer
   `Eternal-Armory-<version>.zip`, and repository and release links pointing to M2ljay/Eternal-Armory;
 - version 1.3.0;
+- 1.4.0: the Quick Access panel, toasts and focus drawn with Core's plugin kit
+  (`src/kitAccess.ts`, `src/components/KitParts.tsx`, `src/utils/notify.tsx`, `src/utils/pageFocus.ts`) and
+  Core's colours in the stylesheets, with Armory's own copy of the same design when Core is absent;
 - `legacy_migration.py`: a one-time copy of the Playhub Artworks settings, data and logs into the new
   folders;
 - `tools/package-release.py`: a local build of the installer ZIP.

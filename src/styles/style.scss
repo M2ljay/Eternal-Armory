@@ -5,10 +5,59 @@ $easeOutCubic: cubic-bezier(0.33, 1, 0.68, 1);
 $topBarHeight: var(--basicui-header-height, 40px);
 $footerHeight: var(--gamepadui-current-footer-height, 40px);
 
-$accent: #f2b526;
+// Core's look (Core's plugin kit, window.__eternalKit): crimson for focus and action, the #4B545D focus plate,
+// never Steam's blue. When Core publishes the kit, SGDBPage adds the kit's own focus declarations after this sheet.
+$accent: #E0314A;
+$accentText: #EA5A68;
+$onAccent: #FFFFFF;
+$focusPlate: #4B545D;
+$primaryRest: #2A2F36;
+$ok: #6FA37F;
 $panel: rgba(255, 255, 255, .045);
 $panelBorder: rgba(255, 255, 255, .09);
 $surface: #101214;
+
+// Core's focus, Armory's own copy (src/kitAccess.ts ownFocusCss): `under` for compact items (the plate and a short
+// crimson line inside the bottom), `row` for wide rows (the plate and a 3 px crimson bar in its own left gutter).
+@mixin core-focus-under($fill: $focusPlate, $bar: $accent) {
+  background-color: $fill !important;
+  background-image: radial-gradient(circle at calc(50% - 12.5px) calc(100% - 5.5px), $bar 1.5px, transparent 1.6px),
+    radial-gradient(circle at calc(50% + 12.5px) calc(100% - 5.5px), $bar 1.5px, transparent 1.6px),
+    linear-gradient($bar, $bar) !important;
+  background-size: 100% 100%, 100% 100%, 25px 3px !important;
+  background-position: 0 0, 0 0, 50% calc(100% - 4px) !important;
+  background-repeat: no-repeat !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: #fff !important;
+}
+@mixin core-focus-row($fill: $focusPlate, $bar: $accent) {
+  background-color: $fill !important;
+  background-image: radial-gradient(circle at 7.5px 9.5px, $bar 1.5px, transparent 1.6px),
+    radial-gradient(circle at 7.5px calc(100% - 9.5px), $bar 1.5px, transparent 1.6px),
+    linear-gradient($bar, $bar) !important;
+  background-size: 100% 100%, 100% 100%, 3px calc(100% - 19px) !important;
+  background-position: 0 0, 0 0, 6px 50% !important;
+  background-repeat: no-repeat !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: #fff !important;
+}
+// A primary action (Apply): gunmetal at rest like any button, crimson only while focused, with a short white line.
+@mixin core-primary {
+  background: $primaryRest !important;
+  color: #fff !important;
+  &:focus, &.gpfocus { @include core-focus-under($accent, #fff); }
+}
+// The open tab or chosen option: no fill, the short crimson line underneath (Core's open-tab marker).
+@mixin core-chosen {
+  background-color: transparent !important;
+  background-image: linear-gradient($accent, $accent) !important;
+  background-size: 25px 3px !important;
+  background-position: 50% calc(100% - 4px) !important;
+  background-repeat: no-repeat !important;
+  color: #fff !important;
+}
 
 @import 'mixins';
 @import 'modals/gameselect';
@@ -62,7 +111,7 @@ $surface: #101214;
   flex-direction: column;
   gap: 2px;
 
-  .pa-ws-kicker { color: $accent; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+  .pa-ws-kicker { color: $accentText; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
   strong { max-width: 78vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 27px; line-height: 1.1; }
   .pa-ws-status { color: rgba(255, 255, 255, .6); font-size: 13px; }
 }
@@ -92,9 +141,8 @@ $surface: #101214;
     svg { width: 17px; height: 17px; flex: 0 0 auto; }
     span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-    &.active { background: $accent !important; color: #171717 !important; }
-    &:focus, &.gpfocus { box-shadow: inset 0 0 0 2px #fff !important; color: #fff !important; }
-    &.active:focus, &.active.gpfocus { color: #171717 !important; }
+    &.active { @include core-chosen; }
+    &:focus, &.gpfocus { @include core-focus-under; }
   }
 }
 
@@ -119,8 +167,8 @@ $surface: #101214;
 
     svg { width: 16px; height: 16px; flex: 0 0 auto; }
 
-    &.pa-toggle.active { background: $accent !important; color: #171717 !important; }
-    &:focus, &.gpfocus { box-shadow: inset 0 0 0 2px #fff !important; }
+    &.pa-toggle.active { @include core-chosen; }
+    &:focus, &.gpfocus { @include core-focus-under; }
   }
 }
 
@@ -336,10 +384,7 @@ $surface: #101214;
   justify-content: center;
   gap: 9px;
   border-radius: 8px !important;
-  background: $accent !important;
-  color: #171717 !important;
-
-  &:focus, &.gpfocus { box-shadow: inset 0 0 0 2px #fff !important; }
+  @include core-primary;
 }
 
 @keyframes pa-fade-in {
@@ -396,15 +441,8 @@ $surface: #101214;
   transition: background-color 140ms ease, box-shadow 140ms ease;
 
   &.is-focused,
-  &:hover {
-    background: rgba(255, 255, 255, .08);
-    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .55);
-  }
-
-  &.is-active {
-    background: rgba(242, 181, 38, .10);
-    box-shadow: inset 0 0 0 2px $accent;
-  }
+  &:hover,
+  &.is-active { @include core-focus-row; }
 
   .pa-slot-art {
     height: 250px;
@@ -472,7 +510,7 @@ $surface: #101214;
       white-space: nowrap;
 
       svg { width: 17px; height: 17px; flex: 0 0 auto; }
-      &:focus, &.gpfocus { box-shadow: inset 0 0 0 2px #fff !important; }
+      &:focus, &.gpfocus { @include core-focus-under; }
     }
   }
 }

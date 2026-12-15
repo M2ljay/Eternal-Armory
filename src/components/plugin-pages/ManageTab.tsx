@@ -1,12 +1,12 @@
 import t, { localizeError } from '../../utils/i18n';
 import { FC, useState, useEffect, useRef, useCallback } from 'react';
-import { call, toaster } from '@decky/api';
+import { call } from '@decky/api';
 import { DialogButton, Focusable } from '@decky/ui';
 import { HiArrowUturnLeft, HiFolderOpen, HiTrash } from 'react-icons/hi2';
 
 import { ASSET_TYPE } from '../../constants';
 import useSGDB from '../../hooks/useSGDB';
-import MenuIcon from '../Icons/MenuIcon';
+import notify from '../../utils/notify';
 import getAppOverview from '../../utils/getAppOverview';
 import { clearPerfectArtwork } from '../../utils/perfectArtwork';
 import openFilePicker, { isFilePickerCancelled } from '../../utils/openFilePicker';
@@ -77,10 +77,10 @@ const AssetSlot: FC<{
       await refresh();
     } catch (error) {
       if (!isFilePickerCancelled(error)) {
-        toaster.toast({
+        notify({
           title: 'Armory',
           body: localizeError(error),
-          icon: <MenuIcon fill="#ff5d5d" />,
+          attention: true,
         });
       }
     } finally {
@@ -102,16 +102,15 @@ const AssetSlot: FC<{
   const restorePreviousCover = () => run(async () => {
     try {
       await restoreDerivedCover(app.appid);
-      toaster.toast({
+      notify({
         title: 'Armory',
         body: t('PA_DERIVED_COVER_RESTORED', 'Previous cover restored.'),
-        icon: <MenuIcon />,
       });
     } catch (error) {
-      toaster.toast({
+      notify({
         title: t('PA_RESTORE_DERIVED_COVER', 'Restore previous cover'),
         body: localizeError(error, 'PA_ERROR_DERIVED_COVER_RESTORE_FAILED'),
-        icon: <MenuIcon fill="#ff5d5d" />,
+        attention: true,
       });
     }
   });

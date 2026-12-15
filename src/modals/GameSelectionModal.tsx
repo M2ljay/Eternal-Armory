@@ -23,7 +23,7 @@ import { SiSteam, SiEpicgames, SiOrigin, SiUbisoft, SiBattledotnet } from 'react
 import { IconType } from 'react-icons';
 
 import t, { localizeError } from '../utils/i18n';
-import { toaster } from '@decky/api';
+import notify from '../utils/notify';
 import log from '../utils/log';
 import FlashpointIcon from '../components/Icons/FlashpointIcon';
 import EshopIcon from '../components/Icons/EshopIcon';
@@ -154,7 +154,7 @@ const GameSelectionModal: FC<{
         } catch (error) {
           if (active) {
             log('game picker search failed', error);
-            toaster.toast({ title: 'Armory', body: localizeError(error, 'PA_TRY_AGAIN') });
+            notify({ title: 'Armory', body: localizeError(error, 'PA_TRY_AGAIN') });
           }
         } finally { if (active) setLoading(false); }
       })();

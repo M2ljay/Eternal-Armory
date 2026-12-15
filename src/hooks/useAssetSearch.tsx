@@ -10,7 +10,7 @@ import {
   useRef,
 } from 'react';
 import { showModal } from '@decky/ui';
-import { toaster } from '@decky/api';
+import notify from '../utils/notify';
 import { localizeError } from '../utils/i18n';
 import isEqual from 'react-fast-compare';
 
@@ -280,7 +280,7 @@ export const AssetSearchContext: FC<{ children: ReactNode }> = ({ children }) =>
       } else {
         log('search failed', { assetType, provider, message: error?.message, stack: error?.stack });
         if (token === requestToken.current && !controller.signal.aborted) {
-          toaster.toast({ title: 'Armory', body: localizeError(error, 'PA_TRY_AGAIN') });
+          notify({ title: 'Armory', body: localizeError(error, 'PA_TRY_AGAIN') });
         }
       }
     } finally {

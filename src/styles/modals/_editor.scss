@@ -198,8 +198,8 @@
     border-radius: 8px !important;
 
     svg { width: 17px; height: 17px; flex: 0 0 auto; }
-    &.active { background: $accent !important; color: #171717 !important; }
-    &:focus, &.gpfocus { box-shadow: inset 0 0 0 2px #fff !important; }
+    &.active { @include core-chosen; }
+    &:focus, &.gpfocus { @include core-focus-under; }
   }
 
   &-center button { flex: 0 0 96px !important; }
@@ -214,8 +214,8 @@
   gap: 8px;
   border-radius: 8px !important;
 
-  &.active { background: rgba(242, 181, 38, .22) !important; }
-  &:focus, &.gpfocus { box-shadow: inset 0 0 0 2px #fff !important; }
+  &.active { @include core-chosen; }
+  &:focus, &.gpfocus { @include core-focus-under; }
 }
 
 
@@ -281,14 +281,14 @@
   width: 15px;
   height: 15px;
   border-radius: 3px;
-  border: 3px solid #f6b928;
+  border: 3px solid $accent;
   opacity: .65;
   transition: opacity 200ms linear, box-shadow 200ms linear;
 
   &.on {
     opacity: 1;
-    background: rgba(246, 185, 40, .28);
-    box-shadow: 0 0 0 6px rgba(246, 185, 40, .18);
+    background: rgba(224, 49, 74, .28);
+    box-shadow: 0 0 0 6px rgba(224, 49, 74, .18);
   }
 }
 
@@ -306,7 +306,7 @@
   transition: width 100ms ease, height 100ms ease, object-position 250ms ease;
 
   &.outlined {
-    outline: 3px solid #f6b928;
+    outline: 3px solid $accent;
   }
 }
 
@@ -359,10 +359,23 @@
 
     &:focus,
     &.gpfocus {
-      /* A visible focus ring, so it is obvious the artwork itself is what has the focus. */
-      outline: 2px solid rgba(246, 185, 40, .9) !important;
-      outline-offset: 2px;
+      /* Core's art focus: no ring and no fill, the short crimson line inside the bottom of the artwork. */
+      outline: none !important;
       background: rgba(0, 0, 0, .35) !important;
+      &::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        bottom: 4px;
+        width: 28px;
+        height: 3px;
+        margin-left: -14px;
+        border-radius: 999px;
+        background: $accent;
+        box-shadow: 0 0 0 1px rgba(0, 0, 0, .55);
+        pointer-events: none;
+        z-index: 50;
+      }
     }
   }
 }

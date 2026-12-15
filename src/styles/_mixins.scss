@@ -141,11 +141,11 @@
       > div {
         height: 100%;
         border-radius: inherit;
-        background: #f6b928;
+        background: $accent;
         transition: width 180ms linear, background-color 180ms ease;
       }
-      &.success > div { background: #45c978; }
-      &.error > div { background: #ff5d5d; }
+      &.success > div { background: $ok; }
+      &.error > div { background: $accentText; }
       &.indeterminate > div {
         width: 38%;
         animation: pa-artwork-download 1.05s ease-in-out infinite;

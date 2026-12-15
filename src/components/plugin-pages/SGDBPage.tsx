@@ -7,6 +7,7 @@ import { useSGDB } from '../../hooks/useSGDB';
 import useSettings from '../../hooks/useSettings';
 import { DEFAULT_TABS } from '../../constants';
 import style from '../../styles/style.scss';
+import { pageFocusCss } from '../../utils/pageFocus';
 
 import AssetTabs from './AssetTabs';
 
@@ -53,6 +54,7 @@ const SGDBPage: VFC = () => {
       <style>
         {style}
       </style>
+      <style data-armory-focus="">{pageFocusCss()}</style>
       <div id="sgdb-wrap">
         {appOverview && currentTab ? (
           <AssetSearchContext>

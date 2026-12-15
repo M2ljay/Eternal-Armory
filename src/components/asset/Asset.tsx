@@ -63,6 +63,7 @@ const Asset: FC<AssetProps> = ({
   <div className="asset-box-wrap">
     <Focusable
       onActivate={onActivate}
+      noFocusRing
       className={joinClassNames('image-wrap', `type-${assetType}`)}
       style={{ paddingBottom: `${(width === height) ? 100 : (height / width * 100)}%` }}
       {...rest}

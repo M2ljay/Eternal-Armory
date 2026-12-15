@@ -48,6 +48,17 @@ export type SGDBContextType = {
 const getAmbiguousAssetType = (assetType: SGDBAssetType | eAssetType) => typeof assetType === 'number' ? assetType : ASSET_TYPE[assetType];
 
 /** Never let a backend hiccup turn into `Cannot read properties of undefined`. */
+/**
+ * What to tell the user for an HTTP status SteamGridDB answered with, or null to keep the request's own wording.
+ * A rejected key, a rate limit and a server fault each say what to do, never a bare status or an unreadable body.
+ */
+export const sgdbStatusMessage = (status: number): string | null => {
+  if (status === 401 || status === 403) return t('PA_ERROR_SGDB_KEY_REJECTED', "SteamGridDB didn't accept your key. Enter a new one in Armory's settings.");
+  if (status === 429) return t('PA_ERROR_SGDB_BUSY', 'SteamGridDB is busy. Try again in a minute.');
+  if (status >= 500 && status < 600) return t('PA_ERROR_SGDB_TROUBLE', 'SteamGridDB is having trouble right now. Try again in a few minutes.');
+  return null;
+};
+
 export const readApiKey = async (): Promise<string> => {
   try {
     const key = await call<[], string>('get_steamgriddb_api_key');
@@ -224,16 +235,17 @@ export const SGDBProvider: FC<{ children: ReactNode }> = ({ children }) => {
       }
     } catch (error: any) {
       log('sgdb response unreadable', { url, status: res.status, message: error?.message, stack: error?.stack });
-      const unreadable: any = new Error(t('PA_ERROR_SGDB_UNREADABLE', 'The SteamGridDB response could not be read.'));
+      // Not JSON: an error page (an outage, Cloudflare, a 5xx). Say what to do; the detail stays in the log above.
+      const unreadable: any = new Error(sgdbStatusMessage(Number(res.status)) ?? t('PA_ERROR_SGDB_TROUBLE', 'SteamGridDB is having trouble right now. Try again in a few minutes.'));
       unreadable.status = Number(res.status);
       throw unreadable;
     }
 
     const ok = typeof res.ok === 'boolean' ? res.ok : (Number(res.status ?? 200) < 400);
     if (!ok || !assetRes?.success) {
-      const message = Array.isArray(assetRes?.errors) && assetRes.errors.length > 0
+      const message = sgdbStatusMessage(Number(res.status)) ?? (Array.isArray(assetRes?.errors) && assetRes.errors.length > 0
         ? assetRes.errors.join(', ')
-        : t('PA_ERROR_SGDB_REQUEST', 'SteamGridDB request failed{status}.').replace('{status}', res.status ? ` (${res.status})` : '');
+        : t('PA_ERROR_SGDB_REQUEST', 'SteamGridDB request failed{status}.').replace('{status}', res.status ? ` (${res.status})` : ''));
       const apiErr = new Error(message);
       (apiErr as any).status = Number(res.status) >= 400 ? Number(res.status) : /^game not found[.!]?$/i.test(message.trim()) ? 404 : Number(res.status);
       throw apiErr;

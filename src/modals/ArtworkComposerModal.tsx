@@ -1,5 +1,5 @@
 import { DialogButton, DropdownItem, Focusable, GamepadButton, GamepadEvent } from '@decky/ui';
-import { call, toaster } from '@decky/api';
+import { call } from '@decky/api';
 import {
   FC, useCallback, useEffect, useMemo, useRef, useState,
 } from 'react';
@@ -10,7 +10,7 @@ import { HiArrowDown, HiArrowLeft, HiArrowRight, HiArrowUp } from 'react-icons/h
 
 import getAppOverview from '../utils/getAppOverview';
 import { artworkSources, steamOwnArtworkSources, useArtworkPreview } from '../utils/artworkSources';
-import MenuIcon from '../components/Icons/MenuIcon';
+import notify from '../utils/notify';
 import log from '../utils/log';
 import t, { localizeError } from '../utils/i18n';
 import { getPerfectSource, isPerfectArtwork, preservePerfectSource } from '../utils/perfectArtwork';
@@ -469,19 +469,18 @@ const ArtworkComposerModal: FC<{
           canvas: `${composition.width}x${composition.height}`,
         });
 
-        toaster.toast({
+        notify({
           title: app?.display_name ?? 'Armory',
           body: target === 'hero' ? t('PA_PERFECT_HERO_CREATED', 'Perfect Hero created.') : t('PA_PERFECT_BANNER_CREATED', 'Perfect Banner created.'),
-          icon: <MenuIcon />,
-          duration: 1800,
+          durationMs: 1800,
         });
       } catch (error: any) {
         log('composer save failed', { target, message: error?.message, stack: error?.stack,
           width: error?.width, height: error?.height, maxPixels: error?.maxPixels });
-        toaster.toast({
+        notify({
           title: target === 'hero' ? t('PA_PERFECT_HERO_NOT_SAVED', 'Perfect Hero was not saved') : t('PA_PERFECT_BANNER_NOT_SAVED', 'Perfect Banner was not saved'),
           body: localizeError(error, 'PA_TRY_AGAIN'),
-          icon: <MenuIcon fill="#ff5d5d" />,
+          attention: true,
         });
       } finally {
         setSaving(false);

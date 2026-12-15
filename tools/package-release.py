@@ -6,10 +6,15 @@ folder of that name and keys its settings, data and logs by it, so it must
 not change. Same file list as .github/workflows/release.yml. Needs a built
 dist/ (pnpm run build, or npm run build:offline). Standard library only.
 
-    python tools/package-release.py [--output-dir release]
+    python tools/package-release.py [--output-dir release] [--notes release/RELEASE_NOTES.md]
+
+Also writes <zip>.sha256 (the zip's SHA-256 and its name, as Core's release contract asks) and, with --notes,
+the release notes: the CHANGELOG.md entry for this version.
 """
 import argparse
+import hashlib
 import json
+import re
 import sys
 import zipfile
 from pathlib import Path
@@ -58,11 +63,41 @@ def build(output_dir: Path) -> Path:
     return target
 
 
+def write_checksum(target: Path) -> Path:
+    digest = hashlib.sha256(target.read_bytes()).hexdigest()
+    checksum = target.with_name(target.name + '.sha256')
+    checksum.write_text(f'{digest}  {target.name}\n', encoding='utf-8')
+    return checksum
+
+
+def release_notes(version: str) -> str:
+    """The CHANGELOG.md entry for *version*: from its own version line to the next one."""
+    lines = (ROOT / 'CHANGELOG.md').read_text(encoding='utf-8').splitlines()
+    heading = re.compile(r'^#*\s*(\d+\.\d+\.\d+)\s*$')
+    start = next((i for i, line in enumerate(lines) if (m := heading.match(line)) and m.group(1) == version), None)
+    if start is None:
+        raise SystemExit(f'CHANGELOG.md has no entry for {version}.')
+    end = next((i for i in range(start + 1, len(lines)) if heading.match(lines[i])), len(lines))
+    notes = '\n'.join(lines[start + 1:end]).strip()
+    if not notes:
+        raise SystemExit(f'The CHANGELOG.md entry for {version} is empty.')
+    return notes + '\n'
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument('--output-dir', default=str(ROOT / 'release'))
+    parser.add_argument('--notes', help='also write the release notes (CHANGELOG.md entry) to this file')
     args = parser.parse_args(argv)
-    print(build(Path(args.output_dir)))
+    target = build(Path(args.output_dir))
+    print(target)
+    print(write_checksum(target))
+    if args.notes:
+        version = json.loads((ROOT / 'package.json').read_text(encoding='utf-8'))['version']
+        notes = Path(args.notes)
+        notes.parent.mkdir(parents=True, exist_ok=True)
+        notes.write_text(release_notes(version), encoding='utf-8')
+        print(notes)
     return 0
 
 

@@ -88,6 +88,9 @@ export const appportraitClasses = lazyModule(() => findModule((mod: any) =>
 // seems to have Marquee, info box, and subheader stuff
 export const miscInfoClasses = lazyModule(() => findClassModule((m: any) => m.ResetOnPause && m.Content && m.Playing && m.BackgroundAnimation && m.Container));
 
+// Big Picture's footer bar (the button legend), found by its own keys rather than by a class-name substring.
+export const footerClasses = lazyModule(() => findModule((mod: any) => typeof mod === 'object' && mod?.BasicFooter && mod?.FooterLegend));
+
 /** Returns `.the-class` or an empty string when Steam does not expose that class. */
 export const sel = (map: ClassMap, key: string): string => {
   const value = map?.[key];

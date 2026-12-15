@@ -40,6 +40,9 @@ Find, compare and apply artwork without returning to the desktop or moving files
 Open a game's options and choose **Armory** to edit its artwork. General preferences, your SteamGridDB key
 and library-wide tools are in Decky's Quick Access Menu, under **Armory**.
 
+With Core, Armory's Quick Access panel, toasts and focus are drawn with Core's plugin kit, so they look
+like the rest of Core; without Core it keeps the same design with its own copy of it.
+
 Batch operations show their progress and respect your exclusions. Use the Steam artwork restore tools to
 undo supported changes made through the plugin.
 
@@ -84,14 +87,20 @@ pnpm install
 pnpm run build
 python -m unittest discover -s tests -p "test_*.py"
 node tools/test-frontend.cjs
-python tools/package-release.py    # release/Eternal-Armory-<version>.zip, top folder eternal-armory
+python tools/package-release.py    # release/Eternal-Armory-<version>.zip (+ .sha256), top folder eternal-armory
 ```
 
 `npm run test:offline` rebuilds the plugin with the frozen dependency runtime (`tools/build-offline.cjs`)
 when dependencies cannot be installed; see `tools/vendor/README.md` for its provenance.
 
 The frontend is built into `dist/index.js`. The Python backend and provider integrations are in `main.py`
-and `provider_search.py`; the one-time copy from Playhub Artworks is `legacy_migration.py`.
+and `provider_search.py`; the one-time copy from Playhub Artworks is `legacy_migration.py`. Core's plugin kit is
+read in `src/kitAccess.ts` and drawn through `src/components/KitParts.tsx`; every toast goes through
+`src/utils/notify.tsx`.
+
+Releases for Core: the **Eternal release** workflow (`.github/workflows/eternal-release.yml`, run by hand)
+tests, builds and packages `Eternal-Armory-<version>.zip` and its `.sha256`; with *publish_release* ticked it
+tags `v<version>` and publishes the release with the matching `CHANGELOG.md` entry as its notes.
 
 ## License and credits
 

@@ -2,7 +2,7 @@ import { findSteamUI as findSP } from '../utils/steamWindow';
 import { call } from '@decky/api';
 
 
-import { appportraitClasses, gamepadLibraryClasses, sel } from '../static-classes';
+import { appportraitClasses, footerClasses, gamepadLibraryClasses, sel } from '../static-classes';
 import log from '../utils/log';
 import { isSquareLibraryRoute } from '../utils/steamRoute';
 
@@ -93,7 +93,7 @@ const visibleBottomEdge = (
 
   // Native Footer is authoritative: themes can change its positioning and width,
   // so it must not pass the generic overlay heuristics below.
-  const nativeFooters = doc.querySelectorAll<HTMLElement>('#Footer, [class*="BasicFooter"]');
+  const nativeFooters = doc.querySelectorAll<HTMLElement>(['#Footer', sel(footerClasses, 'BasicFooter')].filter(Boolean).join(', '));
   let nativeFooterFound = false;
   nativeFooters.forEach((footer) => {
     const style = view.getComputedStyle(footer);

@@ -1,7 +1,7 @@
 import { call, fetchNoCors } from '@decky/api';
 
 import t, { localizeError } from '../utils/i18n';
-import { ArtworkProviderId, ASSET_TYPE, DIMENSIONS, MIMES, STYLES } from '../constants';
+import { ArtworkProviderId, ASSET_TAB_LABEL, ASSET_TYPE, DIMENSIONS, MIMES, STYLES } from '../constants';
 import { SGDB_API_BASE } from '../hooks/useSGDB';
 
 import getAppOverview from './getAppOverview';
@@ -1406,7 +1406,7 @@ export const runZazaMastroBatch = async (
             if (assetType === 'grid_p') coverResetSucceeded = false;
             log('reset artwork failed', app.appid, assetType, error);
             counters.failed += 1;
-            lastError = `${name} (${assetType}): ${errorMessage(error)}`;
+            lastError = `${name} (${ASSET_TAB_LABEL?.[assetType] ?? assetType}): ${errorMessage(error)}`;
           }
         }
         if (coverResetSucceeded) {
@@ -1415,7 +1415,7 @@ export const runZazaMastroBatch = async (
           } catch (error) {
             log('derived cover backup reset failed', app.appid, error);
             counters.failed += 1;
-            lastError = `${name} (grid_p backup): ${errorMessage(error)}`;
+            lastError = `${name} (${ASSET_TAB_LABEL?.grid_p ?? 'Cover'}): ${errorMessage(error)}`;
           }
         }
         if (cleared) {

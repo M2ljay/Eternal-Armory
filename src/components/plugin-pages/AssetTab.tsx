@@ -1,11 +1,11 @@
 import { Focusable, showModal } from '@decky/ui';
-import { call, toaster } from '@decky/api';
+import { call } from '@decky/api';
 import { useState, FC, useRef, useEffect, useCallback } from 'react';
 
 import { useSGDB } from '../../hooks/useSGDB';
 import Asset from '../asset/Asset';
 import t, { localizeError } from '../../utils/i18n';
-import MenuIcon from '../Icons/MenuIcon';
+import notify from '../../utils/notify';
 import AssetDetailsModal from '../../modals/AssetDetailsModal';
 import { SGDB_ASSET_TYPE_READABLE } from '../../constants';
 import useAssetSearch from '../../hooks/useAssetSearch';
@@ -63,19 +63,18 @@ const AssetTab: FC<{ assetType: SGDBAssetType; onArtworkApplied?: () => void }> 
       }
       onArtworkApplied?.();
 
-      toaster.toast({
+      notify({
         title: appOverview?.display_name,
         body: zazaHero
           ? t('PA_PERFECT_HERO_APPLIED', 'Perfect Hero applied. The separate logo has been hidden.')
           : t('MSG_ASSET_APPLY_SUCCESS', '{assetType} has been successfully applied!').replace('{assetType}', SGDB_ASSET_TYPE_READABLE[assetType]),
-        icon: <MenuIcon />,
-        duration: zazaHero ? 2600 : 1500,
+        durationMs: zazaHero ? 2600 : 1500,
       });
     } catch (err: any) {
-      toaster.toast({
+      notify({
         title: t('MSG_ASSET_APPLY_ERROR', 'There was a problem applying this asset.'),
         body: localizeError(err),
-        icon: <MenuIcon fill="#f3171e" />,
+        attention: true,
       });
     }
   }, [appOverview, assetType, changeAssetFromUrl, onArtworkApplied]);

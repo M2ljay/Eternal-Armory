@@ -90,8 +90,8 @@
     svg { width: 13px; height: 13px; }
   }
 
-  &.on .pa-check-box { background: $accent; border-color: $accent; color: #171717; }
-  &:focus, &.gpfocus { box-shadow: inset 0 0 0 2px #fff !important; }
+  &.on .pa-check-box { background: $accent; border-color: $accent; color: $onAccent; }
+  &:focus, &.gpfocus { @include core-focus-under; }
 }
 
 .pa-choice-pill {
@@ -106,8 +106,8 @@
   font-size: 13px;
   white-space: nowrap;
 
-  &.on { background: $accent !important; color: #171717 !important; }
-  &:focus, &.gpfocus { box-shadow: inset 0 0 0 2px #fff !important; }
+  &.on { background: $accent !important; color: $onAccent !important; }
+  &:focus, &.gpfocus { @include core-focus-under; }
 }
 
 .pa-filter-size {
@@ -159,8 +159,8 @@
     gap: 8px;
     border-radius: 8px !important;
 
-    &:focus, &.gpfocus { box-shadow: inset 0 0 0 2px #fff !important; }
+    &:focus, &.gpfocus { @include core-focus-under; }
   }
 
-  .pa-filters-apply { background: $accent !important; color: #171717 !important; }
+  .pa-filters-apply { @include core-primary; }
 }
